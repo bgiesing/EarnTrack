@@ -1773,7 +1773,25 @@
     /* Settings Modal Grid Layout */
     .settings-modal-card {
       max-width: 420px;
+      max-height: 90vh;
+      overflow-y: auto;
       transition: max-width 0.3s var(--motion);
+    }
+
+    .settings-modal-card::-webkit-scrollbar,
+    .oobe-modal-card::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .settings-modal-card::-webkit-scrollbar-track,
+    .oobe-modal-card::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .settings-modal-card::-webkit-scrollbar-thumb,
+    .oobe-modal-card::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 99px;
     }
 
     .settings-grid {
@@ -1788,10 +1806,295 @@
       margin: 0;
     }
 
+    .settings-divider-horizontal {
+      border: 0;
+      border-top: 1px solid var(--border2);
+      margin: 1.5rem 0;
+    }
+
     .settings-column {
       display: flex;
       flex-direction: column;
       gap: 1.25rem;
+    }
+
+    /* Storage & Cloud Sync UI */
+    .settings-storage-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .storage-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .storage-usage-pill {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--muted);
+      background: var(--md-surface-container);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 3px 10px;
+    }
+
+    .storage-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .storage-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .storage-option-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      text-align: left;
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border2);
+      background: var(--md-surface-container);
+      color: var(--text);
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: border-color 0.2s var(--motion), background 0.2s var(--motion), transform 0.15s var(--motion);
+      width: 100%;
+    }
+
+    .storage-option-card:hover:not(.disabled) {
+      border-color: var(--md-primary);
+    }
+
+    .storage-option-card.active {
+      border-color: var(--md-primary);
+      background: color-mix(in srgb, var(--md-primary-container) 45%, var(--md-surface-container));
+    }
+
+    .storage-option-card.disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
+    }
+
+    .storage-option-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .storage-option-icon {
+      font-size: 16px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .storage-option-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .storage-option-badge {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 600;
+      font-family: var(--mono);
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      white-space: nowrap;
+    }
+
+    .storage-option-card.disabled .storage-option-badge {
+      background: var(--md-surface-container-highest);
+      color: var(--muted);
+    }
+
+    .storage-option-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .storage-tip-box {
+      background: var(--md-surface-container);
+      border: 1px dashed var(--border2);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-family: var(--sans);
+      text-align: left;
+    }
+
+    .storage-tip-box strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .storage-file-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-sm);
+      background: var(--md-surface-container);
+      border: 1px solid var(--border);
+    }
+
+    .storage-file-status {
+      font-size: 12px;
+      font-family: var(--sans);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .storage-file-status.ok {
+      color: var(--green);
+    }
+
+    .storage-file-status.warn {
+      color: var(--amber);
+    }
+
+    .storage-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .storage-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 99px;
+      border: 1px solid var(--border2);
+      background: var(--md-surface-container-high);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s var(--motion), background 0.2s var(--motion), opacity 0.2s var(--motion);
+      white-space: nowrap;
+    }
+
+    .storage-action-btn:hover {
+      border-color: var(--md-primary);
+      background: var(--md-surface-container-highest);
+    }
+
+    .storage-action-btn.primary {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .storage-action-btn.primary:hover {
+      opacity: 0.92;
+      background: var(--md-primary);
+    }
+
+    .storage-backup-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .storage-inline-msg {
+      font-size: 12px;
+      font-family: var(--sans);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--green-container);
+      color: var(--on-green-container);
+      display: none;
+      line-height: 1.4;
+    }
+
+    .storage-inline-msg.error {
+      background: var(--md-error-container);
+      color: var(--md-on-error-container);
+    }
+
+    /* Reconnect Auto-Save Banner */
+    .sync-reconnect-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 0.75rem 1rem;
+      margin-top: -1.5rem;
+      margin-bottom: 1.5rem;
+      border-radius: var(--radius-sm);
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+      border: 1px solid color-mix(in srgb, var(--md-on-secondary-container) 16%, transparent);
+      font-size: 12.5px;
+      font-family: var(--sans);
+    }
+
+    .sync-reconnect-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sync-reconnect-icon {
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .sync-reconnect-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sync-reconnect-dismiss {
+      background: transparent;
+      border: none;
+      color: var(--md-on-secondary-container);
+      opacity: 0.75;
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .sync-reconnect-dismiss:hover {
+      opacity: 1;
+      background: color-mix(in srgb, var(--md-on-secondary-container) 10%, transparent);
     }
 
     @media (min-width: 640px) {
@@ -2080,7 +2383,9 @@
 
     /* OOBE Wizard Modal Styles */
     .oobe-modal-card {
-      max-width: 480px;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
       padding: 2.5rem 2.25rem 2rem;
       transition: all 0.3s var(--motion);
     }
@@ -3231,6 +3536,18 @@
       </div>
     </div>
 
+    <!-- File Auto-Save Reconnect Banner -->
+    <div class="sync-reconnect-banner" id="fileReconnectBanner" style="display: none;">
+      <div class="sync-reconnect-info">
+        <span class="sync-reconnect-icon">📁</span>
+        <span id="fileReconnectText">Reconnect your auto-save file to resume syncing.</span>
+      </div>
+      <div class="sync-reconnect-actions">
+        <button type="button" class="storage-action-btn primary" onclick="reconnectSyncFile()">Reconnect</button>
+        <button type="button" class="sync-reconnect-dismiss" onclick="dismissReconnectBanner()" title="Dismiss">✕</button>
+      </div>
+    </div>
+
     <!-- ── DESKTOP LAYOUT (hidden on mobile via .desktop-only) ──────── -->
     <div class="desktop-only">
       <!-- Controls -->
@@ -3787,6 +4104,7 @@
         <div class="oobe-dot" id="oobeDot2"></div>
         <div class="oobe-dot" id="oobeDot3"></div>
         <div class="oobe-dot" id="oobeDot4"></div>
+        <div class="oobe-dot" id="oobeDot5"></div>
       </div>
 
       <!-- Step 1: Welcome -->
@@ -3797,8 +4115,8 @@
           in less than a minute!</p>
         <div
           style="background: var(--md-surface-container); border: 1px dashed var(--border2); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 11px; color: var(--muted); text-align: center; margin-top: -10px; margin-bottom: 20px; font-family: var(--sans); line-height: 1.45;">
-          🔒 <strong>100% Local & Private</strong>: All study entries and settings are stored entirely in your browser's
-          local storage. No data ever leaves your device, and you can save this page to run it completely offline.
+          🔒 <strong>100% Local &amp; Private</strong>: All your studies and settings stay privately on your own device.
+          No account needed, nothing is sent to a server, and EarnTrack works completely offline.
         </div>
         <div class="oobe-feature-list">
           <div class="oobe-feature-item">
@@ -3895,8 +4213,63 @@
         </div>
       </div>
 
-      <!-- Step 4: First CSV Import -->
+      <!-- Step 4: Where to Save Your Data -->
       <div class="oobe-step" id="oobeStep4">
+        <h2 class="oobe-title" style="text-align: left; margin-bottom: 0.5rem;">Where to Save Your Data</h2>
+        <p class="oobe-desc" style="text-align: left; margin-bottom: 1.25rem;">Choose how EarnTrack stores your study
+          history. You can switch anytime in Settings.</p>
+
+        <div class="storage-options" style="margin-bottom: 1rem;">
+          <button type="button" class="storage-option-card active" id="oobeStorageBrowser"
+            onclick="selectOobeStorageMode('browser')">
+            <div class="storage-option-top">
+              <span class="storage-option-icon">🌐</span>
+              <span class="storage-option-title">Browser</span>
+            </div>
+            <div class="storage-option-desc">Saved automatically in this browser with plenty of room for thousands of
+              studies.</div>
+          </button>
+
+          <button type="button" class="storage-option-card" id="oobeStorageFile"
+            onclick="selectOobeStorageMode('file')">
+            <div class="storage-option-top">
+              <span class="storage-option-icon">📁</span>
+              <span class="storage-option-title">File</span>
+              <span class="storage-option-badge">Cloud sync</span>
+            </div>
+            <div class="storage-option-desc">Auto-saves to a file on your computer so you keep full control of your
+              data.</div>
+          </button>
+        </div>
+
+        <div id="oobeFileUnsupportedNote" class="storage-tip-box" style="display: none; margin-bottom: 1rem;">
+          💡 <strong>Good to know:</strong> Automatic file saving is currently available in desktop Chrome, Edge, and
+          Brave. Your data will be saved safely in your browser, and you can download or restore backups anytime in
+          Settings.
+        </div>
+
+        <div id="oobeFileSetupPanel" class="storage-file-panel" style="display: none; margin-bottom: 1rem;">
+          <div class="storage-tip-box" style="background: var(--md-surface-container-low);">
+            ☁️ <strong>Cloud Sync Tip:</strong> Choose a folder synced with <strong>iCloud Drive, Google Drive,
+              OneDrive, or Dropbox</strong> to automatically sync your earnings across devices.
+          </div>
+          <div class="storage-btn-row">
+            <button type="button" class="storage-action-btn primary" onclick="pickNewSyncFile('oobe')">Create new
+              file</button>
+            <button type="button" class="storage-action-btn" onclick="pickExistingSyncFile('oobe')">Open existing
+              file</button>
+          </div>
+          <div id="oobeFileStatus" class="storage-file-status" style="display: none;"></div>
+        </div>
+
+        <div class="oobe-btn-group">
+          <button class="oobe-secondary-btn" onclick="prevOobeStep()">Back</button>
+          <button class="oobe-primary-btn" id="oobeStep4NextBtn" onclick="nextOobeStep()">Next Step ➔</button>
+        </div>
+      </div>
+
+      <!-- Step 5: First CSV Import -->
+      <div class="oobe-step" id="oobeStep5">
         <h2 class="oobe-title" style="text-align: left; margin-bottom: 0.5rem;">Bring in Your Data</h2>
         <p class="oobe-desc" style="text-align: left; margin-bottom: 1.5rem;">Import your Prolific or CloudResearch CSV
           to populate your dashboard immediately, or skip to start entering studies manually.</p>
@@ -4163,6 +4536,83 @@
           </div>
         </div>
       </div>
+
+      <hr class="settings-divider-horizontal">
+
+      <!-- Category: Storage & Backup -->
+      <div class="settings-storage-section">
+        <div class="storage-section-header">
+          <h3
+            style="margin: 0; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-family: var(--sans);">
+            Storage &amp; Backup</h3>
+          <span class="storage-usage-pill" id="storageUsageText">0 studies · Browser</span>
+        </div>
+
+        <div class="storage-options">
+          <button type="button" class="storage-option-card active" id="settingsStorageBrowser"
+            onclick="selectSettingsStorageMode('browser')">
+            <div class="storage-option-top">
+              <span class="storage-option-icon">🌐</span>
+              <span class="storage-option-title">Browser</span>
+            </div>
+            <div class="storage-option-desc">Saved automatically in this browser with room for thousands of studies.
+            </div>
+          </button>
+
+          <button type="button" class="storage-option-card" id="settingsStorageFile"
+            onclick="selectSettingsStorageMode('file')">
+            <div class="storage-option-top">
+              <span class="storage-option-icon">📁</span>
+              <span class="storage-option-title">File</span>
+              <span class="storage-option-badge">Cloud sync</span>
+            </div>
+            <div class="storage-option-desc">Auto-saves changes to a file on your computer. Supports cloud sync.</div>
+          </button>
+        </div>
+
+        <div id="settingsFileUnsupportedNote" class="storage-tip-box" style="display: none;">
+          💡 <strong>Note:</strong> Automatic file saving is currently available in desktop Chrome, Edge, and Brave. You
+          can still use <strong>Download Backup</strong> and <strong>Restore Backup</strong> below on any browser or
+          device.
+        </div>
+
+        <div id="settingsFilePanel" class="storage-file-panel" style="display: none;">
+          <div class="storage-tip-box" style="background: var(--md-surface-container-low);">
+            ☁️ <strong>Cloud Sync Tip:</strong> Save your file inside a cloud storage folder (such as <strong>iCloud
+              Drive, Google Drive, OneDrive, or Dropbox</strong>) to keep your data synced across devices automatically.
+          </div>
+
+          <div id="settingsFileStatus" class="storage-file-status">No file selected yet.</div>
+
+          <div class="storage-btn-row">
+            <button type="button" class="storage-action-btn primary" id="settingsReconnectBtn" style="display: none;"
+              onclick="reconnectSyncFile()">Reconnect file</button>
+            <button type="button" class="storage-action-btn" id="settingsReloadFileBtn" style="display: none;"
+              onclick="reloadFromSyncFile()">Reload from file</button>
+            <button type="button" class="storage-action-btn" id="settingsCreateFileBtn"
+              onclick="pickNewSyncFile('settings')">Create new file</button>
+            <button type="button" class="storage-action-btn" id="settingsOpenFileBtn"
+              onclick="pickExistingSyncFile('settings')">Open existing file</button>
+          </div>
+        </div>
+
+        <div class="storage-backup-box">
+          <label style="font-weight: 500; font-size: 13px; color: var(--text); font-family: var(--sans);">Manual
+            Backup</label>
+          <div class="storage-btn-row">
+            <button type="button" class="storage-action-btn" onclick="exportFullBackup()">⬇ Download Backup</button>
+            <label class="storage-action-btn" style="cursor: pointer;">
+              ⬆ Restore Backup
+              <input type="file" id="backupRestoreInput" accept=".json,application/json"
+                onchange="handleBackupRestoreInput(this)" style="display: none;">
+            </label>
+          </div>
+          <span style="font-size: 11px; color: var(--muted); font-family: var(--sans);">Save a copy of all your studies
+            and settings to keep safe or move to another device.</span>
+        </div>
+
+        <div id="storageFeedbackMsg" class="storage-inline-msg"></div>
+      </div>
     </div>
   </div>
 
@@ -4172,7 +4622,7 @@
       <div class="whats-new-header">
         <span class="whats-new-icon">✨</span>
         <h2 class="whats-new-title">What's New</h2>
-        <span class="whats-new-ver-pill" id="whatsNewVerPill">v3.1</span>
+        <span class="whats-new-ver-pill" id="whatsNewVerPill">v3.2</span>
         <button class="whats-new-close-btn" onclick="closeWhatsNewModal()" title="Dismiss">✕</button>
       </div>
 
@@ -4195,8 +4645,36 @@
 
       <div class="changelog-entries">
 
-        <!-- v3.1.1 (Newest) -->
+        <!-- v3.2 (Newest) -->
         <details class="changelog-item" name="changelog" open>
+          <summary>
+            <div class="changelog-header">
+              <span class="changelog-ver">v3.2</span>
+              <div style="display: flex; align-items: center; gap: 8px; margin-left: auto;">
+                <span class="changelog-date">2026-11-20</span>
+                <span class="changelog-icon">▼</span>
+              </div>
+            </div>
+          </summary>
+          <div class="changelog-content">
+            <ul>
+              <li><strong>Much Larger Storage Capacity</strong>: Upgraded how EarnTrack saves your study history so it
+                comfortably handles thousands of entries without running out of space — including on Safari. Your
+                existing data transfers over automatically.</li>
+              <li><strong>Auto-Save to a File (Cloud Sync Ready)</strong>: Choose between saving in your
+                <strong>Browser</strong> or auto-saving directly to a <strong>File</strong> on your computer (available
+                in desktop Chrome, Edge, and Brave). Pick a folder synced with iCloud Drive, Google Drive, OneDrive, or
+                Dropbox to automatically sync your earnings across devices.</li>
+              <li><strong>One-Click Backup &amp; Restore</strong>: Download a complete backup of all your studies and
+                settings anytime from Settings, and restore it on any browser or device.</li>
+              <li><strong>Updated First-Time Setup</strong>: Added a step during initial setup to pick where your data
+                is saved — or open an existing synced file right away.</li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- v3.1.1 -->
+        <details class="changelog-item" name="changelog">
           <summary>
             <div class="changelog-header">
               <span class="changelog-ver">v3.1.1</span>
@@ -4449,27 +4927,58 @@
   </div>
 
   <script>
-    // ─── State ───────────────────────────────────────────────────────────────────
-    const APP_VERSION = '3.1.1';
-    let entries = JSON.parse(localStorage.getItem('prolific_entries') || '[]');
-    let stateVersion = 0;
+    // ─── State & Storage Engine ──────────────────────────────────────────────────
+    const APP_VERSION = '3.2';
+    const IDB_NAME = 'EarnTrackDB';
+    const IDB_VERSION = 1;
+    const IDB_STORE = 'data';
 
-    // Migration: ensure all entries have unique IDs and a bonus field
-    const seenIds = new Set();
-    let migrationNeeded = false;
-    entries = entries.map(e => {
-      if (e.bonus === undefined) {
-        e.bonus = 0;
-      }
-      if (!e.id || seenIds.has(String(e.id))) {
-        e.id = 'entry_' + Math.random().toString(36).substring(2, 15) + '_' + Date.now();
-        migrationNeeded = true;
-      }
-      seenIds.add(String(e.id));
-      return e;
-    });
-    if (migrationNeeded) {
-      localStorage.setItem('prolific_entries', JSON.stringify(entries));
+    let idbInstance = null;
+    let idbAvailable = typeof indexedDB !== 'undefined';
+    let idbWriteQueue = Promise.resolve();
+    let fileWriteQueue = Promise.resolve();
+    let fileWriteTimer = null;
+    let storageHydrated = false;
+    let userMutatedBeforeHydrate = false;
+
+    let storageMode = localStorage.getItem('prolific_storage_mode') || 'browser';
+    let linkedFileHandle = null;
+    let linkedFileName = localStorage.getItem('prolific_linked_file_name') || '';
+    let filePermissionState = 'none'; // 'none' | 'prompt' | 'granted' | 'error'
+    let reconnectBannerDismissed = false;
+    let lastLocalChangeTs = parseInt(localStorage.getItem('prolific_last_modified') || '0', 10);
+    let oobeStorageChoice = storageMode;
+    let oobeFileLoadedCount = 0;
+
+    function isFileStorageSupported() {
+      return typeof window !== 'undefined' &&
+        typeof window.showSaveFilePicker === 'function' &&
+        typeof window.showOpenFilePicker === 'function';
+    }
+
+    if (storageMode === 'file' && !isFileStorageSupported()) {
+      storageMode = 'browser';
+      oobeStorageChoice = 'browser';
+    }
+
+    function normalizeEntries(list) {
+      if (!Array.isArray(list)) return [];
+      const seenIds = new Set();
+      return list.map(raw => {
+        const e = Object.assign({}, raw);
+        if (e.bonus === undefined) {
+          e.bonus = 0;
+        }
+        if (!e.id || seenIds.has(String(e.id))) {
+          e.id = 'entry_' + Math.random().toString(36).substring(2, 15) + '_' + Date.now();
+        }
+        seenIds.add(String(e.id));
+        if (!e._ts) {
+          const parsed = new Date(e.date).getTime();
+          e._ts = isNaN(parsed) ? Date.now() : parsed;
+        }
+        return e;
+      });
     }
 
     function enrichEntries(list) {
@@ -4480,7 +4989,752 @@
         }
       });
     }
-    enrichEntries(entries);
+
+    // Read any legacy localStorage entries synchronously so upgrading users see data immediately
+    // before IndexedDB finishes migrating and takes over.
+    let entries = [];
+    let legacyEntriesRaw = null;
+    try {
+      legacyEntriesRaw = localStorage.getItem('prolific_entries');
+      if (legacyEntriesRaw) {
+        entries = normalizeEntries(JSON.parse(legacyEntriesRaw));
+      }
+    } catch (e) {
+      console.error('Failed to read legacy entries:', e);
+      entries = [];
+    }
+    let stateVersion = 0;
+
+    function openEarnTrackDB() {
+      if (!idbAvailable) return Promise.resolve(null);
+      if (idbInstance) return Promise.resolve(idbInstance);
+      return new Promise((resolve) => {
+        try {
+          const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+          req.onupgradeneeded = (ev) => {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = (ev) => {
+            idbInstance = ev.target.result;
+            idbInstance.onversionchange = () => {
+              if (idbInstance) {
+                idbInstance.close();
+                idbInstance = null;
+              }
+            };
+            resolve(idbInstance);
+          };
+          req.onerror = () => {
+            console.warn('Browser database unavailable, falling back to basic storage.');
+            idbAvailable = false;
+            resolve(null);
+          };
+        } catch (err) {
+          console.warn('Browser database open error:', err);
+          idbAvailable = false;
+          resolve(null);
+        }
+      });
+    }
+
+    async function idbGet(key) {
+      const db = await openEarnTrackDB();
+      if (!db) return undefined;
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function idbSet(key, value) {
+      idbWriteQueue = idbWriteQueue.then(async () => {
+        const db = await openEarnTrackDB();
+        if (!db) return false;
+        return new Promise((resolve, reject) => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(value, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error || new Error('Transaction aborted'));
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }).catch((err) => {
+        console.error('Failed to save to browser database:', err);
+        return false;
+      });
+      return idbWriteQueue;
+    }
+
+    function idbDelete(key) {
+      idbWriteQueue = idbWriteQueue.then(async () => {
+        const db = await openEarnTrackDB();
+        if (!db) return false;
+        return new Promise((resolve, reject) => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).delete(key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => reject(tx.error);
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }).catch((err) => {
+        console.error('Failed to remove item from browser database:', err);
+        return false;
+      });
+      return idbWriteQueue;
+    }
+
+    function formatBytesFriendly(bytes) {
+      if (!bytes || bytes < 1024) return Math.max(0, Math.round(bytes || 0)) + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function buildDataSnapshot() {
+      const ts = lastLocalChangeTs || Date.now();
+      return {
+        app: 'EarnTrack',
+        version: 1,
+        appVersion: APP_VERSION,
+        updatedAt: new Date(ts).toISOString(),
+        updatedTs: ts,
+        settings: {
+          currency,
+          weeklyGoalEnabled,
+          weeklyGoal,
+          minWage,
+          timeFormat,
+          weekStartDay
+        },
+        entries: entries.map(e => Object.assign({}, e))
+      };
+    }
+
+    function parseDataSnapshot(rawText) {
+      if (!rawText || !rawText.trim()) {
+        return { empty: true, entries: [], settings: null, updatedTs: 0 };
+      }
+      const parsed = JSON.parse(rawText);
+      if (Array.isArray(parsed)) {
+        return { empty: false, entries: normalizeEntries(parsed), settings: null, updatedTs: 0 };
+      }
+      if (parsed && typeof parsed === 'object' && Array.isArray(parsed.entries)) {
+        const ts = typeof parsed.updatedTs === 'number'
+          ? parsed.updatedTs
+          : (parsed.updatedAt ? (new Date(parsed.updatedAt).getTime() || 0) : 0);
+        return {
+          empty: false,
+          entries: normalizeEntries(parsed.entries),
+          settings: parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : null,
+          updatedTs: ts
+        };
+      }
+      throw new Error('This file does not appear to be a valid EarnTrack data or backup file.');
+    }
+
+    function applySnapshotSettings(settings) {
+      if (!settings || typeof settings !== 'object') return;
+      if (settings.currency && SYMBOLS[settings.currency]) {
+        currency = settings.currency;
+        localStorage.setItem('prolific_currency', currency);
+        const currencySelect = document.getElementById('currencySelect');
+        if (currencySelect) currencySelect.value = currency;
+      }
+      if (typeof settings.weeklyGoalEnabled === 'boolean') {
+        weeklyGoalEnabled = settings.weeklyGoalEnabled;
+        localStorage.setItem('prolific_goal_enabled', String(weeklyGoalEnabled));
+        const goalEnableEl = document.getElementById('settingsGoalEnable');
+        if (goalEnableEl) goalEnableEl.checked = weeklyGoalEnabled;
+        toggleSettingsGoalInput(weeklyGoalEnabled);
+      }
+      if (typeof settings.weeklyGoal === 'number' && settings.weeklyGoal > 0) {
+        weeklyGoal = settings.weeklyGoal;
+        localStorage.setItem('prolific_goal', weeklyGoal);
+        const goalInputEl = document.getElementById('goalInput');
+        if (goalInputEl && weeklyGoalEnabled) {
+          goalInputEl.value = weeklyGoal.toFixed(currency === 'BTC' ? 8 : 2);
+        }
+      }
+      if (typeof settings.minWage === 'number' && settings.minWage > 0) {
+        minWage = settings.minWage;
+        localStorage.setItem('prolific_min_wage', minWage);
+        const minWageInputEl = document.getElementById('minWageInput');
+        if (minWageInputEl) minWageInputEl.value = minWage.toFixed(currency === 'BTC' ? 8 : 2);
+      }
+      if (settings.timeFormat === '12h' || settings.timeFormat === '24h') {
+        timeFormat = settings.timeFormat;
+        localStorage.setItem('prolific_time_format', timeFormat);
+        updateTimeFormatUI();
+      }
+      if (typeof settings.weekStartDay === 'number' && settings.weekStartDay >= 0 && settings.weekStartDay <= 6) {
+        weekStartDay = settings.weekStartDay;
+        localStorage.setItem('prolific_week_start', String(weekStartDay));
+        const weekStartSelect = document.getElementById('weekStartSelect');
+        if (weekStartSelect) weekStartSelect.value = String(weekStartDay);
+      }
+    }
+
+    function markDataModified(triggerFileWrite = true) {
+      lastLocalChangeTs = Date.now();
+      try {
+        localStorage.setItem('prolific_last_modified', String(lastLocalChangeTs));
+      } catch (e) { }
+      if (triggerFileWrite) {
+        scheduleFileWrite();
+      }
+    }
+
+    function showStorageFeedback(msg, isError = false) {
+      const el = document.getElementById('storageFeedbackMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = 'storage-inline-msg' + (isError ? ' error' : '');
+      el.style.display = 'block';
+      clearTimeout(el._hideTimer);
+      el._hideTimer = setTimeout(() => {
+        el.style.display = 'none';
+      }, 5000);
+    }
+
+    function showReconnectBanner() {
+      if (reconnectBannerDismissed) return;
+      const oobeModal = document.getElementById('oobeModal');
+      if (oobeModal && oobeModal.classList.contains('open')) return;
+      const banner = document.getElementById('fileReconnectBanner');
+      const textEl = document.getElementById('fileReconnectText');
+      if (textEl) {
+        const nameLabel = linkedFileName ? ` (${linkedFileName})` : '';
+        textEl.textContent = `Auto-save paused — reconnect your file${nameLabel} to resume syncing.`;
+      }
+      if (banner) banner.style.display = 'flex';
+    }
+
+    function hideReconnectBanner() {
+      const banner = document.getElementById('fileReconnectBanner');
+      if (banner) banner.style.display = 'none';
+    }
+
+    function dismissReconnectBanner() {
+      reconnectBannerDismissed = true;
+      hideReconnectBanner();
+    }
+
+    function scheduleFileWrite(immediate = false) {
+      if (storageMode !== 'file' || !linkedFileHandle || filePermissionState !== 'granted') return;
+      if (fileWriteTimer) clearTimeout(fileWriteTimer);
+      if (immediate) {
+        fileWriteTimer = null;
+        enqueueFileWrite();
+      } else {
+        fileWriteTimer = setTimeout(() => {
+          fileWriteTimer = null;
+          enqueueFileWrite();
+        }, 300);
+      }
+    }
+
+    function enqueueFileWrite() {
+      if (storageMode !== 'file' || !linkedFileHandle || filePermissionState !== 'granted') {
+        return Promise.resolve(false);
+      }
+      const snapshotJson = JSON.stringify(buildDataSnapshot(), null, 2);
+      fileWriteQueue = fileWriteQueue.then(async () => {
+        try {
+          const writable = await linkedFileHandle.createWritable();
+          await writable.write(snapshotJson);
+          await writable.close();
+          updateStorageStatusUI();
+          return true;
+        } catch (err) {
+          console.error('Auto-save to file failed:', err);
+          if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) {
+            filePermissionState = 'prompt';
+            showReconnectBanner();
+          } else {
+            filePermissionState = 'error';
+          }
+          updateStorageStatusUI();
+          return false;
+        }
+      });
+      return fileWriteQueue;
+    }
+
+    async function syncWithLinkedFile(handle, forceLoadFromFile = false) {
+      const file = await handle.getFile();
+      const text = await file.text();
+      const snapshot = parseDataSnapshot(text);
+
+      if (snapshot.empty) {
+        await enqueueFileWrite();
+        return { action: 'wrote', count: entries.length };
+      }
+
+      const fileTs = snapshot.updatedTs || file.lastModified || 0;
+      const shouldLoad = forceLoadFromFile || entries.length === 0 || fileTs > lastLocalChangeTs;
+
+      if (shouldLoad) {
+        entries = snapshot.entries;
+        stateVersion++;
+        if (snapshot.settings) {
+          applySnapshotSettings(snapshot.settings);
+        }
+        lastLocalChangeTs = fileTs || Date.now();
+        try { localStorage.setItem('prolific_last_modified', String(lastLocalChangeTs)); } catch (e) { }
+        await idbSet('entries', entries);
+        render();
+        return { action: 'loaded', count: entries.length };
+      } else {
+        await enqueueFileWrite();
+        return { action: 'wrote', count: entries.length };
+      }
+    }
+
+    let _cachedStorageSizeVersion = -1;
+    let _cachedStorageSizeLabel = '';
+
+    async function updateStorageStatusUI() {
+      const supported = isFileStorageSupported();
+      const countText = `${entries.length.toLocaleString('en-US')} ${entries.length === 1 ? 'study' : 'studies'}`;
+      let sizePart = '';
+      if (entries.length > 0) {
+        if (_cachedStorageSizeVersion !== stateVersion) {
+          try {
+            const approxBytes = typeof Blob !== 'undefined'
+              ? new Blob([JSON.stringify(entries)]).size
+              : JSON.stringify(entries).length;
+            _cachedStorageSizeLabel = ' · ' + formatBytesFriendly(approxBytes);
+            _cachedStorageSizeVersion = stateVersion;
+          } catch (e) {
+            _cachedStorageSizeLabel = '';
+          }
+        }
+        sizePart = _cachedStorageSizeLabel;
+      }
+
+      const modeLabel = (storageMode === 'file' && supported)
+        ? (filePermissionState === 'granted' ? 'Auto-saving to file' : (linkedFileHandle ? 'File paused' : 'File mode'))
+        : 'Browser';
+
+      const usageEl = document.getElementById('storageUsageText');
+      if (usageEl) {
+        usageEl.textContent = `${countText}${sizePart} · ${modeLabel}`;
+      }
+
+      // Settings cards
+      const sBrowser = document.getElementById('settingsStorageBrowser');
+      const sFile = document.getElementById('settingsStorageFile');
+      const sPanel = document.getElementById('settingsFilePanel');
+      const sUnsupported = document.getElementById('settingsFileUnsupportedNote');
+      const sStatus = document.getElementById('settingsFileStatus');
+      const sReconnectBtn = document.getElementById('settingsReconnectBtn');
+      const sReloadBtn = document.getElementById('settingsReloadFileBtn');
+
+      if (sBrowser) sBrowser.classList.toggle('active', storageMode !== 'file');
+      if (sFile) {
+        sFile.classList.toggle('active', storageMode === 'file' && supported);
+        sFile.classList.toggle('disabled', !supported);
+      }
+      if (sUnsupported) sUnsupported.style.display = supported ? 'none' : 'block';
+      if (sPanel) sPanel.style.display = (supported && storageMode === 'file') ? 'flex' : 'none';
+
+      if (sStatus) {
+        if (linkedFileHandle && filePermissionState === 'granted') {
+          sStatus.className = 'storage-file-status ok';
+          sStatus.textContent = `✓ Auto-saving to ${linkedFileName || linkedFileHandle.name}`;
+        } else if (linkedFileHandle && filePermissionState === 'prompt') {
+          sStatus.className = 'storage-file-status warn';
+          sStatus.textContent = `⏸ Paused — reconnect ${linkedFileName || linkedFileHandle.name} to resume syncing.`;
+        } else if (linkedFileHandle && filePermissionState === 'error') {
+          sStatus.className = 'storage-file-status warn';
+          sStatus.textContent = `⚠ Could not save to ${linkedFileName || linkedFileHandle.name}. Try reconnecting or picking another file.`;
+        } else {
+          sStatus.className = 'storage-file-status';
+          sStatus.textContent = 'Create a new file or open an existing one to start auto-saving.';
+        }
+      }
+
+      if (sReconnectBtn) {
+        sReconnectBtn.style.display = (linkedFileHandle && filePermissionState !== 'granted') ? 'inline-flex' : 'none';
+      }
+      if (sReloadBtn) {
+        sReloadBtn.style.display = (linkedFileHandle && filePermissionState === 'granted') ? 'inline-flex' : 'none';
+      }
+
+      // OOBE cards
+      const oBrowser = document.getElementById('oobeStorageBrowser');
+      const oFile = document.getElementById('oobeStorageFile');
+      const oPanel = document.getElementById('oobeFileSetupPanel');
+      const oUnsupported = document.getElementById('oobeFileUnsupportedNote');
+      const oStatus = document.getElementById('oobeFileStatus');
+      const oNextBtn = document.getElementById('oobeStep4NextBtn');
+
+      if (oBrowser) oBrowser.classList.toggle('active', oobeStorageChoice !== 'file');
+      if (oFile) {
+        oFile.classList.toggle('active', oobeStorageChoice === 'file' && supported);
+        oFile.classList.toggle('disabled', !supported);
+      }
+      if (oUnsupported) oUnsupported.style.display = supported ? 'none' : 'block';
+      if (oPanel) oPanel.style.display = (supported && oobeStorageChoice === 'file') ? 'flex' : 'none';
+
+      if (oStatus) {
+        if (linkedFileHandle && filePermissionState === 'granted') {
+          oStatus.style.display = 'flex';
+          oStatus.className = 'storage-file-status ok';
+          if (oobeFileLoadedCount > 0) {
+            oStatus.textContent = `✓ Connected to ${linkedFileName} (${oobeFileLoadedCount.toLocaleString('en-US')} studies loaded)`;
+          } else {
+            oStatus.textContent = `✓ Auto-saving to ${linkedFileName}`;
+          }
+        } else {
+          oStatus.style.display = 'none';
+        }
+      }
+
+      if (oNextBtn) {
+        if (oobeStorageChoice === 'file' && oobeFileLoadedCount > 0) {
+          oNextBtn.textContent = 'Finish Setup ✓';
+        } else {
+          oNextBtn.textContent = 'Next Step ➔';
+        }
+      }
+    }
+
+    async function selectSettingsStorageMode(mode) {
+      if (mode === 'file') {
+        if (!isFileStorageSupported()) {
+          showStorageFeedback('Automatic file saving is available in desktop Chrome, Edge, and Brave.', true);
+          return;
+        }
+        storageMode = 'file';
+        localStorage.setItem('prolific_storage_mode', 'file');
+        updateStorageStatusUI();
+      } else {
+        storageMode = 'browser';
+        localStorage.setItem('prolific_storage_mode', 'browser');
+        linkedFileHandle = null;
+        linkedFileName = '';
+        filePermissionState = 'none';
+        localStorage.removeItem('prolific_linked_file_name');
+        hideReconnectBanner();
+        await idbDelete('fileHandle');
+        await idbSet('entries', entries);
+        updateStorageStatusUI();
+        showStorageFeedback('Switched to Browser storage. Your existing file on disk was not deleted.');
+      }
+    }
+
+    function selectOobeStorageMode(mode) {
+      if (mode === 'file' && !isFileStorageSupported()) {
+        return;
+      }
+      oobeStorageChoice = mode;
+      if (mode === 'browser') {
+        storageMode = 'browser';
+        localStorage.setItem('prolific_storage_mode', 'browser');
+        linkedFileHandle = null;
+        linkedFileName = '';
+        filePermissionState = 'none';
+        oobeFileLoadedCount = 0;
+        localStorage.removeItem('prolific_linked_file_name');
+        idbDelete('fileHandle');
+      }
+      updateStorageStatusUI();
+    }
+
+    async function pickNewSyncFile(context) {
+      if (!isFileStorageSupported()) return;
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: 'EarnTrack-Data.json',
+          types: [{
+            description: 'EarnTrack Data File',
+            accept: { 'application/json': ['.json'] }
+          }]
+        });
+        linkedFileHandle = handle;
+        linkedFileName = handle.name || 'EarnTrack-Data.json';
+        storageMode = 'file';
+        oobeStorageChoice = 'file';
+        filePermissionState = 'granted';
+        oobeFileLoadedCount = 0;
+        reconnectBannerDismissed = false;
+        localStorage.setItem('prolific_storage_mode', 'file');
+        localStorage.setItem('prolific_linked_file_name', linkedFileName);
+        await idbSet('fileHandle', handle);
+        markDataModified(false);
+        const ok = await enqueueFileWrite();
+        hideReconnectBanner();
+        updateStorageStatusUI();
+        if (context === 'settings') {
+          showStorageFeedback(ok ? `Now auto-saving to ${linkedFileName}.` : 'File selected, but could not write yet.', !ok);
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        console.error('Failed to create sync file:', err);
+        if (context === 'settings') {
+          showStorageFeedback('Could not create file: ' + (err.message || 'Permission denied'), true);
+        } else {
+          const oStatus = document.getElementById('oobeFileStatus');
+          if (oStatus) {
+            oStatus.style.display = 'flex';
+            oStatus.className = 'storage-file-status warn';
+            oStatus.textContent = 'Could not create file. Please try again.';
+          }
+        }
+      }
+    }
+
+    async function pickExistingSyncFile(context) {
+      if (!isFileStorageSupported()) return;
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          multiple: false,
+          types: [{
+            description: 'EarnTrack Data File',
+            accept: { 'application/json': ['.json'] }
+          }]
+        });
+        if (!handle) return;
+
+        let perm = await handle.queryPermission({ mode: 'readwrite' });
+        if (perm !== 'granted') {
+          perm = await handle.requestPermission({ mode: 'readwrite' });
+        }
+        if (perm !== 'granted') {
+          if (context === 'settings') {
+            showStorageFeedback('Write permission is needed so EarnTrack can auto-save to that file.', true);
+          }
+          return;
+        }
+
+        const file = await handle.getFile();
+        const text = await file.text();
+        const snapshot = parseDataSnapshot(text);
+
+        if (!snapshot.empty && entries.length > 0 && context === 'settings') {
+          const proceed = confirm(
+            `Load ${snapshot.entries.length.toLocaleString('en-US')} studies from "${handle.name}"?\n\n` +
+            `This will replace the ${entries.length.toLocaleString('en-US')} studies currently loaded in this browser.`
+          );
+          if (!proceed) return;
+        }
+
+        linkedFileHandle = handle;
+        linkedFileName = handle.name || 'EarnTrack-Data.json';
+        storageMode = 'file';
+        oobeStorageChoice = 'file';
+        filePermissionState = 'granted';
+        reconnectBannerDismissed = false;
+        localStorage.setItem('prolific_storage_mode', 'file');
+        localStorage.setItem('prolific_linked_file_name', linkedFileName);
+        await idbSet('fileHandle', handle);
+
+        if (!snapshot.empty) {
+          entries = snapshot.entries;
+          stateVersion++;
+          oobeFileLoadedCount = entries.length;
+          if (snapshot.settings) {
+            applySnapshotSettings(snapshot.settings);
+          }
+          lastLocalChangeTs = snapshot.updatedTs || file.lastModified || Date.now();
+          try { localStorage.setItem('prolific_last_modified', String(lastLocalChangeTs)); } catch (e) { }
+          await idbSet('entries', entries);
+          render();
+        } else {
+          oobeFileLoadedCount = 0;
+          markDataModified(false);
+          await enqueueFileWrite();
+        }
+
+        hideReconnectBanner();
+        updateStorageStatusUI();
+        if (context === 'settings') {
+          showStorageFeedback(`Connected to ${linkedFileName} (${entries.length.toLocaleString('en-US')} studies).`);
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        console.error('Failed to open sync file:', err);
+        const errMsg = err && err.message ? err.message : 'Could not open the selected file.';
+        if (context === 'settings') {
+          showStorageFeedback(errMsg, true);
+        } else {
+          const oStatus = document.getElementById('oobeFileStatus');
+          if (oStatus) {
+            oStatus.style.display = 'flex';
+            oStatus.className = 'storage-file-status warn';
+            oStatus.textContent = errMsg;
+          }
+        }
+      }
+    }
+
+    async function reconnectSyncFile() {
+      if (!linkedFileHandle || !isFileStorageSupported()) return;
+      try {
+        const perm = await linkedFileHandle.requestPermission({ mode: 'readwrite' });
+        if (perm !== 'granted') {
+          showStorageFeedback('Permission was not granted. Click Reconnect again whenever you are ready.', true);
+          return;
+        }
+        filePermissionState = 'granted';
+        reconnectBannerDismissed = false;
+        const result = await syncWithLinkedFile(linkedFileHandle, false);
+        hideReconnectBanner();
+        updateStorageStatusUI();
+        if (result.action === 'loaded') {
+          showStorageFeedback(`Synced ${result.count.toLocaleString('en-US')} studies from ${linkedFileName}.`);
+        } else {
+          showStorageFeedback(`Reconnected and saved your latest changes to ${linkedFileName}.`);
+        }
+      } catch (err) {
+        console.error('Failed to reconnect sync file:', err);
+        filePermissionState = 'error';
+        updateStorageStatusUI();
+        showStorageFeedback('Could not reconnect that file. You can open or create a file below.', true);
+      }
+    }
+
+    async function reloadFromSyncFile() {
+      if (!linkedFileHandle || filePermissionState !== 'granted') return;
+      try {
+        const result = await syncWithLinkedFile(linkedFileHandle, true);
+        updateStorageStatusUI();
+        showStorageFeedback(`Reloaded ${result.count.toLocaleString('en-US')} studies from ${linkedFileName}.`);
+      } catch (err) {
+        console.error('Failed to reload from sync file:', err);
+        showStorageFeedback('Could not read from the file: ' + (err.message || 'Unknown error'), true);
+      }
+    }
+
+    function exportFullBackup() {
+      try {
+        const snapshot = buildDataSnapshot();
+        const json = JSON.stringify(snapshot, null, 2);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const todayStr = new Date().toISOString().split('T')[0];
+        a.href = url;
+        a.download = `EarnTrack-Backup-${todayStr}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showStorageFeedback(`Backup downloaded (${entries.length.toLocaleString('en-US')} studies).`);
+      } catch (err) {
+        console.error('Backup export failed:', err);
+        showStorageFeedback('Could not download backup.', true);
+      }
+    }
+
+    function handleBackupRestoreInput(input) {
+      if (!input.files || input.files.length === 0) return;
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const snapshot = parseDataSnapshot(ev.target.result);
+          if (snapshot.empty) {
+            showStorageFeedback('The selected backup file is empty.', true);
+            return;
+          }
+          if (entries.length > 0) {
+            const ok = confirm(
+              `Restore ${snapshot.entries.length.toLocaleString('en-US')} studies from "${file.name}"?\n\n` +
+              `This will replace your current ${entries.length.toLocaleString('en-US')} studies.`
+            );
+            if (!ok) return;
+          }
+          entries = snapshot.entries;
+          if (snapshot.settings) {
+            applySnapshotSettings(snapshot.settings);
+          }
+          save();
+          render();
+          updateStorageStatusUI();
+          showStorageFeedback(`Restored ${entries.length.toLocaleString('en-US')} studies from backup.`);
+        } catch (err) {
+          console.error('Backup restore failed:', err);
+          showStorageFeedback(err && err.message ? err.message : 'Could not restore that backup file.', true);
+        }
+      };
+      reader.onerror = () => {
+        showStorageFeedback('Could not read the selected file.', true);
+      };
+      reader.readAsText(file);
+      input.value = '';
+    }
+
+    async function initStorage() {
+      // Request persistent browser storage where supported so the browser protects saved studies
+      if (navigator.storage && typeof navigator.storage.persist === 'function') {
+        navigator.storage.persist().catch(() => { });
+      }
+
+      const db = await openEarnTrackDB();
+      if (db) {
+        try {
+          const storedEntries = await idbGet('entries');
+          if (Array.isArray(storedEntries)) {
+            if (!userMutatedBeforeHydrate) {
+              entries = normalizeEntries(storedEntries);
+              stateVersion++;
+            }
+            if (legacyEntriesRaw !== null) {
+              try { localStorage.removeItem('prolific_entries'); } catch (e) { }
+            }
+          } else if (entries.length > 0) {
+            // One-time seamless migration from legacy localStorage to IndexedDB
+            const migrated = await idbSet('entries', entries);
+            if (migrated) {
+              try { localStorage.removeItem('prolific_entries'); } catch (e) { }
+            }
+          }
+
+          if (storageMode === 'file' && isFileStorageSupported()) {
+            const handle = await idbGet('fileHandle');
+            if (handle) {
+              linkedFileHandle = handle;
+              linkedFileName = handle.name || linkedFileName;
+              localStorage.setItem('prolific_linked_file_name', linkedFileName);
+              try {
+                const perm = await handle.queryPermission({ mode: 'readwrite' });
+                if (perm === 'granted') {
+                  filePermissionState = 'granted';
+                  await syncWithLinkedFile(handle, false);
+                  hideReconnectBanner();
+                } else {
+                  filePermissionState = 'prompt';
+                  showReconnectBanner();
+                }
+              } catch (permErr) {
+                filePermissionState = 'prompt';
+                showReconnectBanner();
+              }
+            }
+          }
+        } catch (err) {
+          console.error('Error hydrating browser database:', err);
+        }
+      }
+
+      storageHydrated = true;
+      render();
+      updateStorageStatusUI();
+    }
 
     // Fallback rates used until live rates load
     const SYMBOLS = { GBP: '£', USD: '$', EUR: '€', SAR: '﷼', BTC: '₿' };
@@ -4791,6 +6045,7 @@
       const parsed = parseInputDateTime(oldVal);
       document.getElementById('studyDate').value = formatDateTimeForInput(parsed);
       updateTimeFormatUI();
+      markDataModified();
       render();
     }
 
@@ -4849,12 +6104,14 @@
       if (goalInput) goalInput.value = weeklyGoal.toFixed(currency === 'BTC' ? 8 : 2);
       const minWageInput = document.getElementById('minWageInput');
       if (minWageInput) minWageInput.value = minWage > 0 ? minWage.toFixed(currency === 'BTC' ? 8 : 2) : '';
+      markDataModified();
       render();
     }
 
     function setWeekStartDay(val) {
       weekStartDay = parseInt(val, 10);
       localStorage.setItem('prolific_week_start', String(weekStartDay));
+      markDataModified();
       render();
     }
 
@@ -4888,6 +6145,8 @@
       const oobeCompleted = localStorage.getItem('prolific_oobe_completed');
       if (!oobeCompleted) {
         oobeTimeFormat = timeFormat;
+        oobeStorageChoice = storageMode;
+        oobeFileLoadedCount = 0;
         const modal = document.getElementById('oobeModal');
         if (modal) modal.classList.add('open');
         showOobeStep(1);
@@ -4897,12 +6156,13 @@
         document.getElementById('oobeCurrencySelect').value = currency;
         document.getElementById('oobeWeekStartSelect').value = String(weekStartDay);
         updateOobeTimeFormatUI();
+        updateStorageStatusUI();
       }
     }
 
     function showOobeStep(step) {
       oobeStep = step;
-      for (let i = 1; i <= 4; i++) {
+      for (let i = 1; i <= 5; i++) {
         const stepEl = document.getElementById('oobeStep' + i);
         const dotEl = document.getElementById('oobeDot' + i);
         if (stepEl) stepEl.classList.toggle('active', i === step);
@@ -4914,6 +6174,8 @@
           oobeGoalEnable.checked = weeklyGoalEnabled;
           toggleOobeGoalInput(weeklyGoalEnabled);
         }
+      } else if (step === 4) {
+        updateStorageStatusUI();
       }
     }
 
@@ -4947,10 +6209,31 @@
             if (goalInput) goalInput.value = weeklyGoal.toFixed(currency === 'BTC' ? 8 : 2);
           }
         }
+        markDataModified();
         render();
+      } else if (oobeStep === 4) {
+        // Step 4 Storage mode choice
+        if (oobeStorageChoice === 'file' && isFileStorageSupported()) {
+          if (!linkedFileHandle) {
+            const oStatus = document.getElementById('oobeFileStatus');
+            if (oStatus) {
+              oStatus.style.display = 'flex';
+              oStatus.className = 'storage-file-status warn';
+              oStatus.textContent = 'Please create or open a file above, or choose Browser to continue.';
+            }
+            return;
+          }
+          if (oobeFileLoadedCount > 0) {
+            completeOobe();
+            return;
+          }
+        } else {
+          storageMode = 'browser';
+          localStorage.setItem('prolific_storage_mode', 'browser');
+        }
       }
 
-      if (oobeStep < 4) {
+      if (oobeStep < 5) {
         showOobeStep(oobeStep + 1);
       }
     }
@@ -4996,6 +6279,7 @@
           localStorage.setItem('prolific_goal', weeklyGoal);
         }
       }
+      markDataModified();
       render();
     }
 
@@ -5122,6 +6406,7 @@
 
     initOobe();
     checkWhatsNew();
+    initStorage();
 
 
     function formatDateTimeForInput(dateObj) {
@@ -5172,16 +6457,41 @@
 
     function save() {
       stateVersion++;
+      if (!storageHydrated) {
+        userMutatedBeforeHydrate = true;
+      }
+      markDataModified(false);
       try {
-        localStorage.setItem('prolific_entries', JSON.stringify(entries));
         localStorage.setItem('prolific_goal', weeklyGoal);
         localStorage.setItem('prolific_min_wage', minWage);
       } catch (e) {
-        console.error('Failed to save to localStorage:', e);
-        if (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED') {
-          alert('Warning: Local storage quota exceeded! Your data is too large to be fully saved. Please consider clearing older entries.');
-        }
+        console.error('Failed to save settings:', e);
       }
+
+      if (idbAvailable) {
+        idbSet('entries', entries).then((ok) => {
+          if (!ok && !idbAvailable) {
+            try {
+              localStorage.setItem('prolific_entries', JSON.stringify(entries));
+            } catch (e) {
+              console.error('Failed to save entries:', e);
+            }
+          }
+          updateStorageStatusUI();
+        });
+      } else {
+        try {
+          localStorage.setItem('prolific_entries', JSON.stringify(entries));
+        } catch (e) {
+          console.error('Failed to save entries:', e);
+          if (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED') {
+            alert('Warning: Browser storage is full. Please download a backup in Settings or remove older entries.');
+          }
+        }
+        updateStorageStatusUI();
+      }
+
+      scheduleFileWrite();
     }
 
     // ─── Date helpers ─────────────────────────────────────────────────────────────
@@ -6786,9 +8096,10 @@
       const minWageSymbol = document.getElementById('minWageSymbol');
       if (minWageSymbol) minWageSymbol.textContent = currSymbol();
 
-      // Sync time format and theme
+      // Sync time format, theme, and storage status
       updateTimeFormatUI();
       applyTheme();
+      updateStorageStatusUI();
 
       const isMobile = window.matchMedia('(max-width: 767px)').matches;
       if (isMobile) {
@@ -7310,6 +8621,9 @@
         if (btn) btn.classList.toggle('active', t === tab);
       });
       window.scrollTo(0, 0);
+      if (tab === 'settings') {
+        updateStorageStatusUI();
+      }
       // Re-render so the newly visible tab gets fresh data
       render();
     }
