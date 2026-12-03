@@ -1,4 +1,4 @@
-const CACHE_NAME = 'earntrack-cache-v3';
+const CACHE_NAME = 'earntrack-cache-v7';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -80,7 +80,7 @@ self.addEventListener('fetch', (event) => {
       caches.match(event.request).then((cachedResponse) => {
         const fetchPromise = fetch(event.request)
           .then((networkResponse) => {
-            if (networkResponse.status === 200) {
+            if (networkResponse && networkResponse.status === 200) {
               const responseClone = networkResponse.clone();
               caches.open(CACHE_NAME).then((cache) => {
                 cache.put(event.request, responseClone);
@@ -90,13 +90,17 @@ self.addEventListener('fetch', (event) => {
           })
           .catch((err) => {
             console.debug('[Service Worker] Background fetch failed for navigation:', err);
+            return null;
           });
 
-        return cachedResponse || fetchPromise;
-      }).catch((err) => {
+        if (cachedResponse) return cachedResponse;
+        return fetchPromise.then(async (networkResponse) => {
+          if (networkResponse) return networkResponse;
+          return (await caches.match('./index.html')) || (await caches.match('./')) || Response.error();
+        });
+      }).catch(async (err) => {
         console.error('[Service Worker] Match failed for navigation:', err);
-        // Fallback if match itself fails
-        return caches.match('./index.html') || caches.match('/');
+        return (await caches.match('./index.html')) || (await caches.match('./')) || Response.error();
       })
     );
     return;
@@ -112,7 +116,7 @@ self.addEventListener('fetch', (event) => {
       return fetch(event.request).then((response) => {
         // If successful response and matches target dynamic cache domains or is same origin, cache it on-the-fly
         const isEligibleDomain = DYNAMIC_CACHE_DOMAINS.some(domain => url.hostname.includes(domain));
-        if (response.status === 200 && (isEligibleDomain || url.origin === location.origin)) {
+        if (response && response.status === 200 && (isEligibleDomain || url.origin === location.origin)) {
           const responseClone = response.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, responseClone);
@@ -121,6 +125,7 @@ self.addEventListener('fetch', (event) => {
         return response;
       }).catch((err) => {
         console.error('[Service Worker] Fetch failed for:', event.request.url, err);
+        return Response.error();
       });
     })
   );

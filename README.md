@@ -5,7 +5,7 @@ EarnTrack is a lightweight, local-first web application designed to help users t
 ## Key Features
 
 - **Multi-Platform Support**: Features a custom CSV parser supporting exports from both Prolific and CloudResearch. The parser automatically detects the platform format using header fingerprinting and performs deduplication based on study identifiers.
-- **Privacy & Local Storage**: No database, authentication, or external hosting is required for your data. All entries are saved locally inside the browser's `localStorage` and can be cleared or exported back to a CSV at any time.
+- **Privacy & Local Storage**: No database, authentication, or external hosting is required for your data. Study entries are persisted locally in **IndexedDB** (`EarnTrackDB`, with automatic migration from legacy `localStorage`), with optional **File System Access API** auto-save to a local JSON file, JSON backup export/restore, and CSV export.
 - **Dynamic Currency Conversions**: Stores all study payments internally in British Pounds (GBP) as a base currency, converting them to GBP, USD, EUR, SAR, or BTC on-the-fly. Live exchange rates are retrieved from public APIs and cached locally for 6 hours.
 - **Stacked Earnings Chart**: Built with Chart.js to render interactive daily (14 days), monthly (12 months), and yearly (5 years) views. The charts dynamically distinguish approved earnings and pending (awaiting review) payments.
 - **Flexible Theme System**: Features a Material 3 Expressive-inspired user interface with light, dark, and system theme modes. Includes customizable accent colors chosen via preset palettes or a custom color picker.
@@ -17,7 +17,8 @@ EarnTrack is a lightweight, local-first web application designed to help users t
 ## File Structure
 
 The project consists of the following key files:
-- `index.html`: The core application. It contains all the HTML, CSS custom styling variables, responsive grids, and the JavaScript logic for CSV parsing, exchange rates, Chart.js orchestration, and DOM rendering.
+- `index.html`: The core single-file application containing HTML, CSS variables/theming, responsive desktop/mobile views, and JavaScript logic for CSV parsing, exchange rates, Chart.js orchestration, storage, and DOM rendering.
+- `manifest.json` & `sw.js`: Progressive Web App (PWA) manifest and Service Worker for offline asset caching.
 - `agents.md`: Internal guidelines, system architecture details, and state management specifications.
 - `.github/workflows/static.yml`: The GitHub Actions workflow for deploying the single-page application to GitHub Pages.
 
@@ -52,8 +53,9 @@ Open `http://localhost:8000` (or the port specified by the tool) in your web bro
 ## CSV Specifications & Fingerprinting
 
 The CSV parser reads column headers to identify the source platform:
-- **Prolific CSVs** are identified by headers such as `Study name`, `Reward`, `Status`, `Started at`, or `Time taken`.
-- **CloudResearch CSVs** are identified by headers such as `Project Name`, `Amount`, `Status`, or `Date`.
+- **Prolific CSVs** are identified by headers such as `Study`, `Reward`, `Bonus`, `Status`, `Started At`, `Completed At`, or `Submission Id`.
+- **CloudResearch CSVs** are identified by headers such as `Project Name`, `Completion Time`, `Payment Received`, `Payment Pending`, `Amount Bonused`, `ProjectId`, and `CompletionCode`.
+- **EarnTrack Re-Exports** are also supported for lossless re-importing.
 
 ### Deduplication
 To prevent duplicate records when importing the same CSV file multiple times, the system identifies and filters existing entries using `prolificId` or `cloudResearchId` where available, falling back to a combination of name and timestamp.
@@ -63,21 +65,20 @@ To prevent duplicate records when importing the same CSV file multiple times, th
 ## Development Guidelines
 
 ### State Management
-- The main application state is stored in the `entries` array, persisted as a JSON string in the `prolific_entries` localStorage key.
-- Whenever changes are made to `entries`, `weeklyGoal`, or settings, the changes must be saved via the `save()` helper, which automatically triggers a `render()` call to keep the UI in sync.
+- The main application state is stored in the `entries` array, persisted in **IndexedDB** (`EarnTrackDB`, with automatic migration from legacy `prolific_entries` in `localStorage`), while user preferences are stored in `localStorage` and optionally synced to a linked JSON file.
+- Whenever changes are made to `entries`, `weeklyGoal`, or settings, call `save()` to persist state and then `render()` to update the UI.
 
 ### DOM Constraints
-The `render()` function relies on several specific element IDs being present. Modifying or removing any of the following elements from `index.html` will cause the application script to fail:
+`render()` uses null-safe DOM access, and expects the core dashboard/modal element IDs in `index.html` to remain intact:
 - `weekLabel`, `metricEarned`, `metricEarnedSub`, `metricBonus`, `metricBonusSub`, `metricTime`, `metricTimeSub`, `metricRate`, `metricStudies`, `metricStudiesSub`
 - `progressFill`, `progressText`, `goalSymbol`, `goalInput`
 - `statusSummaryGrid`, `tableContainer`, `entryCount`, `lastUpdated`
 - `earningsChart`, `chartTitle`
-- `chartRange14d`, `chartRange12m`, `chartRange5y`
 - `rateStatus`, `currencySelect`, `studyDate`, `importZone`, `importToast`
-- `settingsModal`, `changelogModal`, `confirmOverlay`, `importModal`, `bonusFieldLabel`
+- `settingsModal`, `changelogModal`, `confirmOverlay`, `importModal`, `editModal`, `bonusFieldLabel`
 
 ### Chart Rendering Key
-To prevent memory leaks and unnecessary re-draws, the application uses a dynamic `chartKey` tracking mechanism. The key is composed of the active `currency`, `chartRange`, the latest data key, the current `theme`, and the exchange rate value. If the key changes, the chart is rebuilt; otherwise, it remains untouched.
+To prevent memory leaks and unnecessary re-draws, `render()` tracks `chartKey` (composed of `currency`, `chartRange`, `currentWeekOffset`, `latestKey`, `theme`, `RATES[currency]`, `themeSeed`, `weekStartDay`, and `stateVersion`). If the key changes, the chart is rebuilt; otherwise, it remains untouched.
 
 ### Validation Script
 You can validate syntax and mock DOM bindings using Node.js and the `vm` module:
