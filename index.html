@@ -3,28 +3,36 @@
 
 <head>
 
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Track, analyze, and visualize your Prolific and CloudResearch study earnings locally in your browser.">
   <title>EarnTrack</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#111413">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script>
     (() => {
       const storedMode = localStorage.getItem('prolific_theme_mode') || 'system';
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const resolved = storedMode === 'system' ? (prefersDark ? 'dark' : 'light') : storedMode;
       document.documentElement.dataset.themeMode = storedMode;
-      document.documentElement.dataset.theme = storedMode === 'system' ? (prefersDark ? 'dark' : 'light') : storedMode;
+      document.documentElement.dataset.theme = resolved;
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', resolved === 'dark' ? '#111413' : '#f8fbfa');
 
       // Seed initialization
       let seed = { h: 171, s: 100 };
       try {
         const storedSeed = localStorage.getItem('prolific_theme_seed');
         if (storedSeed) {
-          seed = JSON.parse(storedSeed);
+          const parsed = JSON.parse(storedSeed);
+          if (parsed && Number.isFinite(Number(parsed.h)) && Number.isFinite(Number(parsed.s))) {
+            seed = { h: Number(parsed.h), s: Number(parsed.s) };
+          }
         }
       } catch (e) { }
       document.documentElement.style.setProperty('--hue', seed.h);
@@ -32,6 +40,7 @@
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@300..800&family=Google+Sans+Flex:wght@300..900&display=swap"
     rel="stylesheet">
@@ -100,8 +109,8 @@
       --chart-bar-pending: hsl(var(--hue), calc(var(--sat) * 0.6), 60%);
       --chart-empty: hsla(var(--hue), calc(var(--sat) * 0.12), 50%, 0.18);
 
-      --mono: 'Google Sans Mono', 'Google Sans Code', monospace;
-      --sans: 'Google Sans Flex', 'Google Sans Flex Variable', sans-serif;
+      --mono: 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: 'Google Sans Flex', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       --radius: 22px;
       --radius-sm: 14px;
       --radius-lg: 30px;
@@ -166,6 +175,15 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    :focus {
+      outline: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--md-primary);
+      outline-offset: 2px;
     }
 
     body {
@@ -260,8 +278,13 @@
         grid-column: span 1;
       }
 
-      .add-row>*:nth-child(6) {
+      .add-row>*:nth-child(6),
+      .add-row>*:nth-child(7) {
         grid-column: span 2;
+      }
+
+      .add-row .add-btn {
+        width: 100%;
       }
 
       .controls {
@@ -287,29 +310,25 @@
       line-height: 1.05;
     }
 
-    .header-left p {
-      font-size: 12px;
+    .last-updated {
+      margin-top: 5px;
+      font-size: 11px;
       color: var(--muted);
-      margin-top: 2px;
       font-family: var(--mono);
+      min-height: 18px;
     }
 
     .currency-select {
       background: var(--md-surface-container-high);
-      border: 1px solid transparent;
+      border: 1px solid var(--border);
       border-radius: 99px;
-      padding: 8px 34px 8px 14px;
-      font-family: var(--mono);
-      font-size: 12px;
+      padding: 8px 14px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
       color: var(--text);
       cursor: pointer;
-      outline: none;
       transition: border-color 0.2s var(--motion), background 0.2s var(--motion);
-      appearance: none;
-      -webkit-appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237a7d87'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 10px center;
     }
 
     .currency-select:hover,
@@ -901,9 +920,10 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 11px;
-      font-family: var(--mono);
-      padding: 8px 16px;
+      font-size: 12px;
+      font-family: var(--sans);
+      font-weight: 600;
+      padding: 8px 18px;
       border-radius: 999px;
       border: 1px solid var(--accent);
       color: var(--md-on-primary);
@@ -915,26 +935,6 @@
 
     .import-file-btn:hover {
       background: var(--accent2);
-    }
-
-    .import-link-btn {
-      display: inline-flex;
-      align-items: center;
-      font-size: 11px;
-      font-family: var(--mono);
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--border2);
-      color: var(--muted);
-      background: none;
-      text-decoration: none;
-      transition: border-color 0.2s var(--motion), color 0.2s var(--motion), background 0.2s var(--motion);
-      white-space: nowrap;
-    }
-
-    .import-link-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
     }
 
     .import-icon {
@@ -952,15 +952,15 @@
 
     .import-title {
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text);
       margin-bottom: 3px;
     }
 
     .import-sub {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
-      font-family: var(--mono);
+      font-family: var(--sans);
     }
 
     .import-sub a {
@@ -991,7 +991,6 @@
     }
 
     /* Manual add */
-
     .status-screened {
       background: color-mix(in srgb, var(--amber) 18%, transparent);
       color: var(--amber);
@@ -1021,10 +1020,26 @@
     }
 
     .field-label {
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--muted);
       margin-bottom: 4px;
-      font-family: var(--mono);
+      font-family: var(--sans);
+      font-weight: 500;
+    }
+
+    .inline-form-error {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--md-error-container);
+      color: var(--md-on-error-container);
+      font-size: 12px;
+      font-family: var(--sans);
+    }
+
+    .inline-form-error.visible {
+      display: block;
     }
 
     input[type="text"].field-input,
@@ -1041,7 +1056,6 @@
       font-family: var(--sans);
       font-size: 13px;
       padding: 7px 10px;
-      outline: none;
       height: 34px;
       transition: border-color 0.2s var(--motion), background 0.2s var(--motion);
     }
@@ -1072,21 +1086,13 @@
       border: none;
       border-radius: 999px;
       color: var(--md-on-primary);
-      font-family: var(--mono);
+      font-family: var(--sans);
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       transition: background 0.2s var(--motion), transform 0.2s var(--motion);
     }
-
-    /* Shrink the Buy Me A Coffee button */
-    .bmc-btn {
-      transform: scale(0.525);
-      transform-origin: left bottom;
-      margin-top: 10px;
-    }
-
 
     .add-btn:hover {
       background: var(--accent2);
@@ -1141,8 +1147,9 @@
       border: 1px solid var(--border2);
       border-radius: 999px;
       color: var(--muted);
-      font-family: var(--mono);
-      font-size: 11px;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
       padding: 7px 14px;
       cursor: pointer;
       transition: all 0.2s var(--motion);
@@ -1152,6 +1159,17 @@
     .export-btn:hover {
       border-color: var(--accent);
       color: var(--accent);
+    }
+
+    .export-btn.danger {
+      color: var(--red);
+      border-color: color-mix(in srgb, var(--md-error) 32%, transparent);
+    }
+
+    .export-btn.danger:hover {
+      background: var(--md-error-container);
+      color: var(--md-on-error-container);
+      border-color: var(--md-error);
     }
 
     table {
@@ -1277,23 +1295,6 @@
       color: var(--md-on-error-container);
     }
 
-    .del-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 13px;
-      padding: 2px 6px;
-      border-radius: 999px;
-      transition: all 0.15s var(--motion);
-      font-family: var(--mono);
-    }
-
-    .del-btn:hover {
-      background: var(--md-error-container);
-      color: var(--md-on-error-container);
-    }
-
     .edit-btn-inline {
       background: none;
       border: none;
@@ -1305,8 +1306,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 24px;
-      height: 24px;
+      width: 28px;
+      height: 28px;
     }
 
     .edit-btn-inline:hover {
@@ -1319,7 +1320,7 @@
       padding: 3rem;
       color: var(--muted);
       font-size: 13px;
-      font-family: var(--mono);
+      font-family: var(--sans);
     }
 
     .entry-count {
@@ -1342,6 +1343,7 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 1rem;
+      gap: 12px;
     }
 
     .chart-title {
@@ -1372,39 +1374,17 @@
       border-radius: 2px;
     }
 
-    .chart-range-tabs {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      padding: 4px;
-      border-radius: 999px;
-      background: var(--md-surface-container);
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 180px;
     }
 
-    .chart-range-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 999px;
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 11px;
-      padding: 5px 10px;
-      cursor: pointer;
-      transition: all 0.2s var(--motion);
-      white-space: nowrap;
-    }
-
-    .chart-range-btn:hover {
-      border-color: var(--border2);
-      color: var(--text);
-    }
-
-    .chart-range-btn.active {
-      background: var(--md-primary-container);
-      border-color: var(--md-primary-container);
-      color: var(--md-on-primary-container);
-      font-weight: 600;
+    .chart-canvas {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      height: 180px;
     }
 
     .status-summary-card {
@@ -1447,23 +1427,31 @@
       background: var(--md-surface-container);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 10px;
+      padding: 10px 10px;
       min-width: 0;
     }
 
     .status-summary-label {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 10px;
+      gap: 6px;
+      font-size: 9.5px;
       font-family: var(--mono);
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 5px;
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
       line-height: 1.2;
-      min-height: 24px;
+      min-height: 20px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-summary-label > span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .status-summary-count {
@@ -1472,13 +1460,6 @@
       font-size: 18px;
       font-weight: 600;
       line-height: 1.2;
-    }
-
-    .status-summary-amount {
-      color: var(--accent);
-      font-family: var(--mono);
-      font-size: 12px;
-      margin-top: 2px;
     }
 
     .table-pagination {
@@ -1585,7 +1566,9 @@
       position: fixed;
       inset: 0;
       background: var(--md-scrim);
-      z-index: 100;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 2500;
       align-items: center;
       justify-content: center;
     }
@@ -1599,9 +1582,10 @@
       border: 1px solid var(--border2);
       border-radius: var(--radius-lg);
       padding: 1.5rem;
-      max-width: 340px;
+      max-width: 360px;
       width: 90%;
       text-align: center;
+      box-shadow: 0 12px 36px var(--md-shadow);
     }
 
     .confirm-box h3 {
@@ -1613,6 +1597,7 @@
       font-size: 13px;
       color: var(--muted);
       margin-bottom: 1.25rem;
+      white-space: pre-line;
     }
 
     .confirm-btns {
@@ -1632,7 +1617,6 @@
       font-size: 14px;
       font-weight: 500;
       transition: filter 0.2s, transform 0.1s;
-      box-shadow: var(--shadow-sm);
     }
 
     .btn-load-more:hover {
@@ -1644,7 +1628,7 @@
     }
 
     .btn-cancel {
-      padding: 7px 20px;
+      padding: 8px 20px;
       background: var(--md-surface-container);
       border: 1px solid var(--border2);
       border-radius: 999px;
@@ -1652,10 +1636,11 @@
       cursor: pointer;
       font-family: var(--sans);
       font-size: 13px;
+      font-weight: 500;
     }
 
     .btn-danger {
-      padding: 7px 20px;
+      padding: 8px 20px;
       background: var(--md-error);
       border: none;
       border-radius: 999px;
@@ -1663,6 +1648,19 @@
       cursor: pointer;
       font-family: var(--sans);
       font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btn-primary-confirm {
+      padding: 8px 20px;
+      background: var(--md-primary);
+      border: none;
+      border-radius: 999px;
+      color: var(--md-on-primary);
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
     }
 
     /* Floating Action Button (FAB) */
@@ -1700,7 +1698,7 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.4);
+      background: rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       z-index: 2000;
@@ -1709,7 +1707,7 @@
       justify-content: center;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.3s var(--motion);
+      transition: opacity 0.18s var(--motion);
     }
 
     .modal-overlay.open {
@@ -1726,12 +1724,6 @@
       max-width: 500px;
       position: relative;
       box-shadow: 0 12px 36px var(--md-shadow);
-      transform: scale(0.92);
-      transition: transform 0.3s var(--motion);
-    }
-
-    .modal-overlay.open .modal-card {
-      transform: scale(1);
     }
 
     .edit-modal-grid {
@@ -2192,12 +2184,7 @@
     }
 
     .m3-calendar {
-      position: absolute;
-      bottom: calc(100% + 8px);
-      /* Open upwards to prevent going off the page */
-      right: 0;
-      /* Align to right side of input to prevent right-screen overflow */
-      left: auto;
+      position: fixed;
       background: var(--md-surface-container-high);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
@@ -2207,7 +2194,11 @@
       width: 280px;
       font-family: var(--sans);
       display: none;
-      animation: m3FadeIn 0.2s var(--motion);
+      animation: m3FadeIn 0.18s var(--motion);
+    }
+
+    .m3-calendar.open {
+      display: block;
     }
 
     @keyframes m3FadeIn {
@@ -2281,6 +2272,10 @@
 
     .m3-calendar-day {
       aspect-ratio: 1;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      padding: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2567,16 +2562,17 @@
       }
 
       .edit-modal-card {
-        padding-bottom: 140px !important;
+        padding-bottom: 1.5rem !important;
+      }
+
+      .edit-modal-form {
+        flex: 1;
       }
 
       .edit-modal-actions {
-        position: absolute !important;
-        bottom: 1.5rem !important;
-        left: 1.5rem !important;
-        right: 1.5rem !important;
-        width: calc(100% - 3rem) !important;
-        margin-top: 0 !important;
+        margin-top: auto !important;
+        padding-top: 1.25rem !important;
+        width: 100% !important;
         display: flex !important;
         flex-direction: column-reverse !important;
         gap: 0.75rem !important;
@@ -2812,27 +2808,6 @@
         padding: 2px 6px;
       }
 
-      .mobile-study-actions .del-btn {
-        background: transparent;
-        border: none;
-        color: var(--muted);
-        font-size: 16px;
-        cursor: pointer;
-        padding: 4px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 24px;
-        height: 24px;
-        border-radius: 99px;
-        transition: background 0.2s var(--motion), color 0.2s var(--motion);
-      }
-
-      .mobile-study-actions .del-btn:hover {
-        background: rgba(255, 0, 0, 0.1);
-        color: var(--red);
-      }
-
       /* Mobile studies tab toolbar layout changes */
       .mobile-toolbar-layout {
         flex-direction: column !important;
@@ -2896,16 +2871,13 @@
       /* Mobile calendar backdrop overlay */
       #m3Calendar {
         position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
-        bottom: 0 !important;
+        inset: 0 !important;
         width: 100vw !important;
         height: 100vh !important;
         background: rgba(0, 0, 0, 0.6) !important;
         backdrop-filter: blur(8px) !important;
         -webkit-backdrop-filter: blur(8px) !important;
-        z-index: 2000 !important;
+        z-index: 3000 !important;
         display: none !important;
         align-items: center !important;
         justify-content: center !important;
@@ -2914,7 +2886,7 @@
       }
 
       /* Make it use flex display when active */
-      #m3Calendar[style*="block"] {
+      #m3Calendar.open {
         display: flex !important;
       }
 
@@ -2931,7 +2903,7 @@
         display: flex !important;
         flex-direction: column !important;
         gap: 12px !important;
-        animation: m3ScaleIn 0.3s var(--motion) !important;
+        animation: m3ScaleIn 0.22s var(--motion) !important;
       }
 
       .m3-calendar-body {
@@ -2946,7 +2918,7 @@
       @keyframes m3ScaleIn {
         from {
           opacity: 0;
-          transform: scale(0.9);
+          transform: scale(0.94);
         }
 
         to {
@@ -2990,8 +2962,12 @@
       }
 
       .controls .tabs {
-        justify-content: center !important;
+        justify-content: space-between !important;
         width: 100% !important;
+        padding: 4px !important;
+        gap: 2px !important;
+        box-sizing: border-box !important;
+        overflow: hidden;
       }
 
       /* Bottom navigation bar */
@@ -3030,6 +3006,11 @@
         transition: color 0.2s var(--motion);
         letter-spacing: 0.01em;
         position: relative;
+        border-radius: 14px;
+      }
+
+      .bottom-tab:focus-visible {
+        outline-offset: -4px;
       }
 
       .bottom-tab .tab-icon {
@@ -3068,7 +3049,7 @@
       }
 
       /* Increase button sizes and touch targets */
-      button:not(.del-btn):not(.m3-calendar-btn):not(.seed-pill):not(.edit-btn-inline),
+      button:not(.m3-calendar-btn):not(.seed-pill):not(.edit-btn-inline):not(.bottom-tab):not(.m3-calendar-day),
       .add-btn,
       .export-btn,
       .btn-load-more,
@@ -3077,11 +3058,10 @@
       .oobe-secondary-btn,
       .tab,
       .nav-btn,
-      .chart-range-btn,
       .page-btn,
       .import-file-btn {
-        font-size: 14.5px !important;
-        padding: 10px 18px !important;
+        font-size: 14px !important;
+        padding: 10px 16px !important;
         min-height: 42px !important;
       }
 
@@ -3098,9 +3078,12 @@
       }
 
       .tab {
-        padding: 8px 16px !important;
+        flex: 1 1 auto !important;
+        white-space: nowrap !important;
+        text-align: center;
+        padding: 8px 6px !important;
         min-height: 38px !important;
-        font-size: 13.5px !important;
+        font-size: 12px !important;
       }
 
       .export-btn {
@@ -3132,6 +3115,10 @@
       .bottom-tab {
         font-size: 11.5px !important;
         gap: 4px !important;
+      }
+
+      .bottom-tab:focus-visible {
+        outline-offset: -6px !important;
       }
 
       .bottom-tab .tab-icon {
@@ -3408,16 +3395,16 @@
       animation: spin 1s linear infinite !important;
     }
 
-    /* 6. Premium Spring Curve Modal Transitions */
+    /* 6. Modal Transitions */
     .modal-card {
-      transform: scale(0.9) translateY(20px);
+      transform: scale(0.96) translateY(8px);
       opacity: 0;
-      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s var(--motion) !important;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.18s var(--motion);
     }
 
     .modal-overlay.open .modal-card {
-      transform: scale(1) translateY(0) !important;
-      opacity: 1 !important;
+      transform: scale(1) translateY(0);
+      opacity: 1;
     }
 
     /* 7. Mobile Navigation keyframes */
@@ -3488,12 +3475,12 @@
         transform: translate(calc(50vw - 84px), calc(50vh - 84px)) scale(0.05);
         transform-origin: bottom right;
         opacity: 0;
-        transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s var(--motion) !important;
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s var(--motion);
       }
 
       #importModal.open .modal-card {
-        transform: translate(0, 0) scale(1) !important;
-        opacity: 1 !important;
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
       }
     }
   </style>
@@ -3506,8 +3493,7 @@
     <div class="header animate-fade-in-up">
       <div class="header-left">
         <h1>EarnTrack</h1>
-        <div style="margin-top: 5px; font-size: 11px; color: var(--muted); font-family: var(--mono);" id="lastUpdated">
-        </div>
+        <div class="last-updated" id="lastUpdated"></div>
       </div>
       <div class="header-actions" style="display:flex; gap:10px;">
         <button class="settings-btn" onclick="openChangelogModal()" title="View Changelog" type="button">
@@ -3635,101 +3621,7 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <tr>
-                      <td class="td-name" title="Factors influencing alcohol drinking motivation">Factors influencing
-                        alcohol drinking motivation</td>
-                      <td class="td-date">25 Mar</td>
-                      <td class="td-pay">£3.00</td>
-                      <td class="td-time">18m</td>
-                      <td><span class="rate-badge rate-good">£10.00/hr</span></td>
-                      <td><span class="status-badge status-awaiting">Awaiting</span></td>
-                      <td><button class="del-btn" onclick="deleteEntry(1774456675179)">✕</button></td>
-                    </tr>
-                    <tr>
-                      <td class="td-name" title="3 min experiment on the perception of faces">3 min experiment on the
-                        perception of faces</td>
-                      <td class="td-date">25 Mar</td>
-                      <td class="td-pay">£0.78</td>
-                      <td class="td-time">2m</td>
-                      <td><span class="rate-badge rate-good">£23.40/hr</span></td>
-                      <td><span class="status-badge status-awaiting">Awaiting</span></td>
-                      <td><button class="del-btn" onclick="deleteEntry(1774456675180)">✕</button></td>
-                    </tr>
-                    <tr>
-                      <td class="td-name" title="Experiences at Work">Experiences at Work</td>
-                      <td class="td-date">25 Mar</td>
-                      <td class="td-pay">£1.50</td>
-                      <td class="td-time">5m</td>
-                      <td><span class="rate-badge rate-good">£18.00/hr</span></td>
-                      <td><span class="status-badge status-awaiting">Awaiting</span></td>
-                      <td><button class="del-btn" onclick="deleteEntry(1774456675181)">✕</button></td>
-                    </tr>
-                    <tr>
-                      <td class="td-name" title="Study about your beliefs">Study about your beliefs</td>
-                      <td class="td-date">25 Mar</td>
-                      <td class="td-pay">£0.66</td>
-                      <td class="td-time">4m</td>
-                      <td><span class="rate-badge rate-good">£9.88/hr</span></td>
-                      <td><span class="status-badge status-awaiting">Awaiting</span></td>
-                      <td><button class="del-btn" onclick="deleteEntry(1774456675183)">✕</button></td>
-                    </tr>
-                    <tr>
-                      <td class="td-name" title="Study on decision making (additional bonus up to 3.2 GBP)">Study on
-                        decision making (additional bonus up to 3.2 GBP)</td>
-                      <td class="td-date">25 Mar</td>
-                      <td class="td-pay">£2.50</td>
-                      <td class="td-time">19m</td>
-                      <td><span class="rate-badge rate-ok">£7.89/hr</span></td>
-                      <td><span class="status-badge status-approved">Approved</span></td>
-                      <td><button class="del-btn" onclick="deleteEntry(1774456675185)">✕</button></td>
-                    </tr>
-                    <tr>
-                      <td class="td-name" title="Feeding PAC-MAN (THIS STUDY INCLUDES A VIDEO CALL)">Feeding PAC-MAN
-                        (THIS
-                        STUDY INCLUDES A VIDEO CALL)</td>
-                      <td class="td-date">25 Mar</td>
-                      <td class="td-pay">£4.00</td>
-                      <td class="td-time">32m</td>
-                      <td><span class="rate-badge rate-ok">£7.50/hr</span></td>
-                      <td><span class="status-badge status-awaiting">Awaiting</span></td>
-                      <td><button class="del-btn" onclick="deleteEntry(1774456675186)">✕</button></td>
-                    </tr>
-                    <tr>
-                      <td class="td-name" title="Video Evaluatio">Video Evaluatio</td>
-                      <td class="td-date">25 Mar</td>
-                      <td class="td-pay">£0.35</td>
-                      <td class="td-time">17m</td>
-                      <td><span class="rate-badge rate-low">£1.24/hr</span></td>
-                      <td><span class="status-badge status-awaiting">Awaiting</span></td>
-                      <td><button class="del-btn" onclick="deleteEntry(1774456675187)">✕</button></td>
-                    </tr>
-                    <tr>
-                      <td class="td-name" title="UK Economic Trends">UK Economic Trends</td>
-                      <td class="td-date">24 Mar</td>
-                      <td class="td-pay">£2.13</td>
-                      <td class="td-time">8m</td>
-                      <td><span class="rate-badge rate-good">£15.99/hr</span></td>
-                      <td><span class="status-badge status-approved">Approved</span></td>
-                      <td><button class="del-btn" onclick="deleteEntry(1774456675188)">✕</button></td>
-                    </tr>
-                    <tr>
-                      <td class="td-name" title="Bystanders in public harassment">Bystanders in public harassment</td>
-                      <td class="td-date">24 Mar</td>
-                      <td class="td-pay">£4.50</td>
-                      <td class="td-time">14m</td>
-                      <td><span class="rate-badge rate-good">£19.29/hr</span></td>
-                      <td><span class="status-badge status-approved">Approved</span></td>
-                      <td><button class="del-btn" onclick="deleteEntry(1774456675190)">✕</button></td>
-                    </tr>
-                    <tr>
-                      <td class="td-name" title="Image Labeling">Image Labeling</td>
-                      <td class="td-date">24 Mar</td>
-                      <td class="td-pay">£3.88</td>
-                      <td class="td-time">11m</td>
-                      <td><span class="rate-badge rate-good">£21.14/hr</span></td>
-                      <td><span class="status-badge status-awaiting">Awaiting</span></td>
-                      <td><button class="del-btn" onclick="deleteEntry(1774456675192)">✕</button></td>
-                    </tr>
+                    <!-- Placeholder rows replaced by render() -->
                   </tbody>
                 </table>
               </div>
@@ -3834,6 +3726,7 @@
                 <button class="add-btn" onclick="addManual()">+ Add</button>
               </div>
             </div>
+            <div class="inline-form-error" id="manualAddError" role="alert"></div>
           </div>
         </div>
       </div>
@@ -4002,6 +3895,7 @@
               <button class="add-btn" onclick="addManualMobile()">+ Add</button>
             </div>
           </div>
+          <div class="inline-form-error" id="manualAddErrorMobile" role="alert"></div>
         </div>
       </div>
     </div>
@@ -4097,7 +3991,7 @@
     </svg>
   </button>
 
-  <div class="modal-overlay" id="oobeModal">
+  <div class="modal-overlay" id="oobeModal" role="dialog" aria-modal="true" aria-label="Welcome to EarnTrack">
     <div class="modal-card oobe-modal-card">
       <div class="oobe-progress">
         <div class="oobe-dot active" id="oobeDot1"></div>
@@ -4297,7 +4191,7 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="importModal" onclick="closeImportModalOnBackdrop(event)">
+  <div class="modal-overlay" id="importModal" role="dialog" aria-modal="true" aria-label="Import studies" onclick="closeImportModalOnBackdrop(event)">
     <div class="modal-card">
       <button class="modal-close-btn" onclick="closeImportModal()">✕</button>
       <div class="import-zone" id="importZone" style="margin-bottom: 0; border: none; background: none; padding: 0;">
@@ -4316,7 +4210,7 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="editModal" onclick="closeEditModalOnBackdrop(event)">
+  <div class="modal-overlay" id="editModal" role="dialog" aria-modal="true" aria-label="Edit Study" onclick="closeEditModalOnBackdrop(event)">
     <div class="modal-card edit-modal-card">
       <button class="modal-close-btn" onclick="closeEditModal()">✕</button>
       <h2 style="margin-top: 0; margin-bottom: 1.5rem; font-size: 1.25rem; font-weight: 600; color: var(--text); font-family: var(--sans);">Edit Study</h2>
@@ -4373,6 +4267,7 @@
           </div>
           </div>
 
+        <div class="inline-form-error" id="editStudyError" role="alert"></div>
         <div class="edit-modal-actions">
           <button class="add-btn" onclick="saveEditEntry()" style="flex: 1; height: 38px; padding: 0 16px; font-family: var(--sans); font-size: 13px; font-weight: 600; border-radius: 999px; cursor: pointer;">Save Changes</button>
           <button class="export-btn" onclick="deleteEditingEntry()" style="flex: 1; height: 38px; padding: 0 16px; font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--red); border-color: color-mix(in srgb, var(--md-error) 32%, transparent); border-radius: 999px; margin: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; cursor: pointer;">Delete</button>
@@ -4381,7 +4276,7 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="settingsModal" onclick="closeSettingsModalOnBackdrop(event)">
+  <div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-label="Settings" onclick="closeSettingsModalOnBackdrop(event)">
     <div class="modal-card settings-modal-card">
       <button class="modal-close-btn" onclick="closeSettingsModal()">✕</button>
       <h2
@@ -4617,7 +4512,7 @@
   </div>
 
   <!-- What's New Modal -->
-  <div class="modal-overlay" id="whatsNewModal" onclick="closeWhatsNewModalOnBackdrop(event)">
+  <div class="modal-overlay" id="whatsNewModal" role="dialog" aria-modal="true" aria-label="What's New" onclick="closeWhatsNewModalOnBackdrop(event)">
     <div class="modal-card whats-new-modal-card" style="max-width: 500px; padding: 2rem 2rem 1.75rem;">
       <div class="whats-new-header">
         <span class="whats-new-icon">✨</span>
@@ -4634,7 +4529,7 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="changelogModal" onclick="closeChangelogModalOnBackdrop(event)">
+  <div class="modal-overlay" id="changelogModal" role="dialog" aria-modal="true" aria-label="Changelog" onclick="closeChangelogModalOnBackdrop(event)">
     <div class="modal-card" style="max-width: 520px; padding: 2rem 2rem 1.75rem;">
       <div class="whats-new-header">
         <span class="whats-new-icon">📋</span>
@@ -4803,13 +4698,13 @@
           </div>
         </details>
 
-        <!-- v1.3 (2026-04-02) -->
+        <!-- v1.3 (2026-03-29 – 2026-04-02) -->
         <details class="changelog-item" name="changelog">
           <summary>
             <div class="changelog-header">
               <span class="changelog-ver">v1.3</span>
               <div style="display: flex; align-items: center; gap: 8px; margin-left: auto;">
-                <span class="changelog-date">2026-04-02</span>
+                <span class="changelog-date">2026-03-29 – 2026-04-02</span>
                 <span class="changelog-icon">▼</span>
               </div>
             </div>
@@ -4817,42 +4712,8 @@
           <div class="changelog-content">
             <ul>
               <li>Now showing bonuses (clear all then redrop your .csv to see changes).</li>
-            </ul>
-          </div>
-        </details>
-
-        <!-- v1.3 (2026-03-31) -->
-        <details class="changelog-item" name="changelog">
-          <summary>
-            <div class="changelog-header">
-              <span class="changelog-ver">v1.3</span>
-              <div style="display: flex; align-items: center; gap: 8px; margin-left: auto;">
-                <span class="changelog-date">2026-03-31</span>
-                <span class="changelog-icon">▼</span>
-              </div>
-            </div>
-          </summary>
-          <div class="changelog-content">
-            <ul>
               <li>Added SAR and EUR support.</li>
               <li>Integrated live currency exchange rates.</li>
-            </ul>
-          </div>
-        </details>
-
-        <!-- v1.3 (2026-03-29) -->
-        <details class="changelog-item" name="changelog">
-          <summary>
-            <div class="changelog-header">
-              <span class="changelog-ver">v1.3</span>
-              <div style="display: flex; align-items: center; gap: 8px; margin-left: auto;">
-                <span class="changelog-date">2026-03-29</span>
-                <span class="changelog-icon">▼</span>
-              </div>
-            </div>
-          </summary>
-          <div class="changelog-content">
-            <ul>
               <li>Added feedback button to share issues and suggestions.</li>
             </ul>
           </div>
@@ -4915,13 +4776,13 @@
 
   <div id="m3Calendar" class="m3-calendar"></div>
 
-  <div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-overlay" id="confirmOverlay" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
     <div class="confirm-box">
-      <h3>Clear all data?</h3>
-      <p>This will permanently delete all your logged studies. This cannot be undone.</p>
+      <h3 id="confirmTitle">Clear all data?</h3>
+      <p id="confirmMessage">This will permanently delete all your logged studies. This cannot be undone.</p>
       <div class="confirm-btns">
         <button class="btn-cancel" onclick="closeConfirm()">Cancel</button>
-        <button class="btn-danger" onclick="clearAll()">Clear all</button>
+        <button class="btn-danger" id="confirmActionBtn" onclick="executeConfirmAction()">Clear all</button>
       </div>
     </div>
   </div>
@@ -5527,10 +5388,24 @@
         const snapshot = parseDataSnapshot(text);
 
         if (!snapshot.empty && entries.length > 0 && context === 'settings') {
-          const proceed = confirm(
-            `Load ${snapshot.entries.length.toLocaleString('en-US')} studies from "${handle.name}"?\n\n` +
-            `This will replace the ${entries.length.toLocaleString('en-US')} studies currently loaded in this browser.`
-          );
+          const proceed = await new Promise(resolve => {
+            openConfirmDialog({
+              title: 'Replace current studies?',
+              message: `Load ${snapshot.entries.length.toLocaleString('en-US')} studies from "${handle.name}"?\n\nThis will replace the ${entries.length.toLocaleString('en-US')} studies currently loaded in this browser.`,
+              confirmLabel: 'Load file',
+              isDanger: false,
+              onConfirm: () => resolve(true)
+            });
+            const overlay = document.getElementById('confirmOverlay');
+            const cancelBtn = overlay?.querySelector('.btn-cancel');
+            if (cancelBtn) {
+              const onCancel = () => {
+                cancelBtn.removeEventListener('click', onCancel);
+                resolve(false);
+              };
+              cancelBtn.addEventListener('click', onCancel);
+            }
+          });
           if (!proceed) return;
         }
 
@@ -5651,21 +5526,27 @@
             showStorageFeedback('The selected backup file is empty.', true);
             return;
           }
+          const applyBackup = () => {
+            entries = snapshot.entries;
+            if (snapshot.settings) {
+              applySnapshotSettings(snapshot.settings);
+            }
+            save();
+            render();
+            updateStorageStatusUI();
+            showStorageFeedback(`Restored ${entries.length.toLocaleString('en-US')} studies from backup.`);
+          };
           if (entries.length > 0) {
-            const ok = confirm(
-              `Restore ${snapshot.entries.length.toLocaleString('en-US')} studies from "${file.name}"?\n\n` +
-              `This will replace your current ${entries.length.toLocaleString('en-US')} studies.`
-            );
-            if (!ok) return;
+            openConfirmDialog({
+              title: 'Restore backup?',
+              message: `Restore ${snapshot.entries.length.toLocaleString('en-US')} studies from "${file.name}"?\n\nThis will replace your current ${entries.length.toLocaleString('en-US')} studies.`,
+              confirmLabel: 'Restore',
+              isDanger: true,
+              onConfirm: applyBackup
+            });
+            return;
           }
-          entries = snapshot.entries;
-          if (snapshot.settings) {
-            applySnapshotSettings(snapshot.settings);
-          }
-          save();
-          render();
-          updateStorageStatusUI();
-          showStorageFeedback(`Restored ${entries.length.toLocaleString('en-US')} studies from backup.`);
+          applyBackup();
         } catch (err) {
           console.error('Backup restore failed:', err);
           showStorageFeedback(err && err.message ? err.message : 'Could not restore that backup file.', true);
@@ -6596,8 +6477,29 @@
       });
     }
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getActiveSearchQuery() {
+      const sInput = document.getElementById('searchInput');
+      const sInputM = document.getElementById('searchInputMobile');
+      const activeEl = document.activeElement;
+      if (activeEl === sInputM && sInputM) return sInputM.value.toLowerCase();
+      if (activeEl === sInput && sInput) return sInput.value.toLowerCase();
+      const desktopVal = sInput?.value || '';
+      const mobileVal = sInputM?.value || '';
+      const isMobile = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+      return (isMobile ? (mobileVal || desktopVal) : (desktopVal || mobileVal)).toLowerCase();
+    }
+
     function getDisplayEntries(periodEntries = getPeriodEntries()) {
-      const q = document.getElementById('searchInput')?.value.toLowerCase() || '';
+      const q = getActiveSearchQuery();
       let list = periodEntries;
       if (q) list = list.filter(e => e.name.toLowerCase().includes(q));
       list = [...list].sort((a, b) => {
@@ -6923,8 +6825,9 @@
           const statusLabel = status === 'AWAITING REVIEW' ? 'Awaiting' : status.charAt(0) + status.slice(1).toLowerCase();
           const bonus = e.bonus || 0;
           const bonusDisplay = bonus > 0 ? fmt(bonus) : '—';
+          const safeName = escapeHtml(e.name);
           return `<tr>
-          <td class="td-name" title="${e.name}">${e.name}</td>
+          <td class="td-name" title="${safeName}">${safeName}</td>
           <td class="td-date" title="${fullDateStr}">${dateStr}</td>
           <td class="td-pay">${fmt(e.pay)}</td>
           <td class="td-pay" style="color: var(--accent);">${bonusDisplay}</td>
@@ -7026,10 +6929,11 @@
             const statusCls = status === 'APPROVED' ? 'status-approved' : status === 'AWAITING REVIEW' ? 'status-awaiting' : status === 'PARTIALLY APPROVED' ? 'status-approved' : status === 'SCREENED OUT' ? 'status-screened' : 'status-rejected';
             const statusLabel = status === 'AWAITING REVIEW' ? 'Awaiting' : status.charAt(0) + status.slice(1).toLowerCase();
 
+            const safeName = escapeHtml(e.name);
             return `<div class="mobile-study-item">
                 <!-- Row 1: Name and Pay -->
                 <div class="mobile-study-row">
-                  <div class="mobile-study-name" title="${e.name}">${e.name}</div>
+                  <div class="mobile-study-name" title="${safeName}">${safeName}</div>
                   <div class="mobile-study-pay">${fmt(totalPay)}</div>
                 </div>
                 <!-- Row 2: Date + Status and Rate + Actions -->
@@ -7323,7 +7227,15 @@
               y: {
                 stacked: true,
                 beginAtZero: true,
-                ticks: { callback: v => currSymbol() + (currency === 'BTC' ? v.toFixed(8) : v.toFixed(0)), color: chartText, font: { family: 'Google Sans Code', size: 11 } },
+                ticks: {
+                  precision: currency === 'BTC' ? 8 : 0,
+                  callback: v => {
+                    if (currency !== 'BTC' && !Number.isInteger(v)) return '';
+                    return currSymbol() + (currency === 'BTC' ? v.toFixed(8) : v.toFixed(0));
+                  },
+                  color: chartText,
+                  font: { family: 'Google Sans Code', size: 11 }
+                },
                 grid: { color: gridColor },
                 border: { display: false }
               },
@@ -7350,8 +7262,21 @@
       }
     }
 
+    function setInlineFormError(elId, msg) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (msg) {
+        el.textContent = msg;
+        el.classList.add('visible');
+      } else {
+        el.textContent = '';
+        el.classList.remove('visible');
+      }
+    }
+
     function addManualEntry(isMobile) {
       const suffix = isMobile ? 'Mobile' : '';
+      const errId = isMobile ? 'manualAddErrorMobile' : 'manualAddError';
       const name = document.getElementById('studyName' + suffix)?.value.trim() || 'Unnamed study';
       let pay = parseFloat(document.getElementById('studyPay' + suffix)?.value);
       let bonus = parseFloat(document.getElementById('studyBonus' + suffix)?.value) || 0;
@@ -7359,9 +7284,10 @@
       const date = document.getElementById('studyDate' + suffix)?.value;
       const status = document.getElementById('studyStatus' + suffix)?.value || 'APPROVED';
       if (isNaN(pay) || isNaN(mins) || mins < 1 || pay < 0 || !date) {
-        alert('Please fill in pay, duration, date, and time.');
+        setInlineFormError(errId, 'Please enter a valid pay (≥ 0), duration (≥ 1 min), and date/time.');
         return;
       }
+      setInlineFormError(errId, '');
 
       if (currency !== 'GBP') {
         pay = pay / (RATES[currency] || 1);
@@ -7422,6 +7348,7 @@
         statusSelect.value = (entry.status || 'APPROVED').toUpperCase();
       }
 
+      setInlineFormError('editStudyError', '');
       const modal = document.getElementById('editModal');
       if (modal) modal.classList.add('open');
     }
@@ -7450,9 +7377,10 @@
       const status = document.getElementById('editStudyStatus')?.value || 'APPROVED';
 
       if (isNaN(pay) || isNaN(mins) || mins < 1 || pay < 0 || !date) {
-        alert('Please fill in pay, duration, date, and time.');
+        setInlineFormError('editStudyError', 'Please enter a valid pay (≥ 0), duration (≥ 1 min), and date/time.');
         return;
       }
+      setInlineFormError('editStudyError', '');
 
       // Convert input currency back to base GBP currency
       if (currency !== 'GBP') {
@@ -7477,10 +7405,17 @@
 
     function deleteEditingEntry() {
       if (!currentEditingId) return;
-      if (confirm('Are you sure you want to delete this study?')) {
-        deleteEntry(currentEditingId);
-        closeEditModal();
-      }
+      const targetId = currentEditingId;
+      openConfirmDialog({
+        title: 'Delete study?',
+        message: 'This will permanently remove this study entry.',
+        confirmLabel: 'Delete',
+        isDanger: true,
+        onConfirm: () => {
+          deleteEntry(targetId);
+          closeEditModal();
+        }
+      });
     }
 
     // ─── Delete ───────────────────────────────────────────────────────────────────
@@ -8331,13 +8266,49 @@
       a.click();
     }
 
-    // ─── Clear all ────────────────────────────────────────────────────────────────
-    function confirmClearAll() { document.getElementById('confirmOverlay').classList.add('open'); }
-    function closeConfirm() { document.getElementById('confirmOverlay').classList.remove('open'); }
+    // ─── Confirm Dialog & Clear All ───────────────────────────────────────────────
+    let pendingConfirmCallback = null;
+
+    function openConfirmDialog({ title, message, confirmLabel = 'Confirm', isDanger = true, onConfirm }) {
+      const overlay = document.getElementById('confirmOverlay');
+      const titleEl = document.getElementById('confirmTitle');
+      const msgEl = document.getElementById('confirmMessage');
+      const btnEl = document.getElementById('confirmActionBtn');
+      if (titleEl) titleEl.textContent = title || 'Confirm';
+      if (msgEl) msgEl.textContent = message || '';
+      if (btnEl) {
+        btnEl.textContent = confirmLabel;
+        btnEl.className = isDanger ? 'btn-danger' : 'btn-primary-confirm';
+      }
+      pendingConfirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
+      if (overlay) overlay.classList.add('open');
+    }
+
+    function closeConfirm() {
+      const overlay = document.getElementById('confirmOverlay');
+      if (overlay) overlay.classList.remove('open');
+      pendingConfirmCallback = null;
+    }
+
+    function executeConfirmAction() {
+      const cb = pendingConfirmCallback;
+      closeConfirm();
+      if (cb) cb();
+    }
+
+    function confirmClearAll() {
+      openConfirmDialog({
+        title: 'Clear all data?',
+        message: 'This will permanently delete all your logged studies. This cannot be undone.',
+        confirmLabel: 'Clear all',
+        isDanger: true,
+        onConfirm: clearAll
+      });
+    }
+
     function clearAll() {
       entries = [];
       save();
-      closeConfirm();
       render();
     }
     // ─── Custom M3 Calendar Picker ──────────────────────────────────────────────────
@@ -8356,8 +8327,8 @@
       const cal = document.getElementById('m3Calendar');
       if (!cal) return;
 
-      if (cal.style.display === 'block' && cal.dataset.activeInput === inputId) {
-        cal.style.display = 'none';
+      if (cal.classList.contains('open') && cal.dataset.activeInput === inputId) {
+        cal.classList.remove('open');
         cal.dataset.activeInput = '';
       } else {
         const input = document.getElementById(inputId);
@@ -8368,7 +8339,7 @@
         calendarHour = parsed.getHours();
         calendarMinute = parsed.getMinutes();
 
-        cal.style.display = 'block';
+        cal.classList.add('open');
         cal.dataset.activeInput = inputId;
 
         // Position dynamically on desktop
@@ -8578,7 +8549,7 @@
       if (e) e.stopPropagation();
       const cal = document.getElementById('m3Calendar');
       if (cal) {
-        cal.style.display = 'none';
+        cal.classList.remove('open');
         cal.dataset.activeInput = '';
       }
     }
@@ -8606,8 +8577,40 @@
     document.addEventListener('click', () => {
       const cal = document.getElementById('m3Calendar');
       if (cal) {
-        cal.style.display = 'none';
+        cal.classList.remove('open');
         cal.dataset.activeInput = '';
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const cal = document.getElementById('m3Calendar');
+      if (cal && cal.classList.contains('open')) {
+        closeM3Calendar();
+        return;
+      }
+      if (document.getElementById('confirmOverlay')?.classList.contains('open')) {
+        closeConfirm();
+        return;
+      }
+      if (document.getElementById('editModal')?.classList.contains('open')) {
+        closeEditModal();
+        return;
+      }
+      if (document.getElementById('settingsModal')?.classList.contains('open')) {
+        closeSettingsModal();
+        return;
+      }
+      if (document.getElementById('changelogModal')?.classList.contains('open')) {
+        closeChangelogModal();
+        return;
+      }
+      if (document.getElementById('importModal')?.classList.contains('open')) {
+        closeImportModal();
+        return;
+      }
+      if (document.getElementById('whatsNewModal')?.classList.contains('open')) {
+        closeWhatsNewModal();
       }
     });
 
